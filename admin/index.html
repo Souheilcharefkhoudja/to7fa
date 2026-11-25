@@ -169,6 +169,9 @@ h1{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1}
 .preset:hover{background:var(--petal)}
 .cphoto.none{display:grid;place-items:center;color:var(--damask);font-size:12px;font-weight:600;border:1.5px dashed var(--line);background:#fff}
 .add-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qline label{font-size:13px;font-weight:600;flex:none;width:72px}
+.qline input{max-width:130px;min-height:44px;padding:10px 12px}
+.q0{font-size:12px;color:var(--damask);font-weight:600}
 .ed-foot{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--powder) 30%)}
 .ed-foot .wrap{display:flex;gap:10px}
 .ed-foot .btn{flex:1}
@@ -272,7 +275,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1}
 <input type="file" id="filePickMulti" accept="image/*" multiple hidden>
 
 <script>
-const OWNER='Souheilcharefkhoudja',REPO='to7fa',BRANCH='main',DATA='products.json',IMGDIR='assets/products/';
+const OWNER='Souheilcharefkhoudja',REPO='to7fa',BRANCH='main',DATA='products.json',STOCK='stock.json',IMGDIR='assets/products/';
 const API=`https://api.github.com/repos/${OWNER}/${REPO}`;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -301,16 +304,22 @@ async function login(t){
   if(repo.permissions&&repo.permissions.push===false){const e=new Error('nopush');e.status=403;throw e}
   await loadData();
 }
+async function readStock(){
+  try{const f=await gh(`/contents/${STOCK}?ref=${BRANCH}`);const d=JSON.parse(utf8FromB64(f.content));return d&&d.stock&&typeof d.stock==='object'?d.stock:{}}
+  catch(e){if(e.status===404)return {};throw e}
+}
+const skey=(p,c)=>p.id+'|'+c.name.trim();
+function attachStock(map){for(const p of products)for(const c of p.colors){const n=map[skey(p,c)];c.qty=typeof n==='number'?n:null}}
 async function loadData(){
-  const f=await gh(`/contents/${DATA}?ref=${BRANCH}`);
+  const [f,st]=await Promise.all([gh(`/contents/${DATA}?ref=${BRANCH}`),readStock()]);
   const d=JSON.parse(utf8FromB64(f.content));
-  products=(d.products||[]).map(fix);baseline=clone(products);lastUpdated=d.updated||'';
+  products=(d.products||[]).map(fix);attachStock(st);baseline=clone(products);lastUpdated=d.updated||'';
   pending.clear();
 }
 function fix(p){
   return {id:+p.id,name:p.name||'',category:p.category||'',price:+p.price||0,oldPrice:+p.oldPrice||0,size:p.size||'Standard',desc:p.desc||'',
     isNew:!!p.isNew,featured:!!p.featured,hidden:!!p.hidden,soldOut:!!p.soldOut,featuredColor:+p.featuredColor||0,
-    colors:(p.colors||[]).map(c=>({name:c.name||'',hex:c.hex||'#cccccc',img:c.img||'',soldOut:!!c.soldOut})),gallery:(p.gallery||[]).slice(),
+    colors:(p.colors||[]).map(c=>({name:c.name||'',hex:c.hex||'#cccccc',img:c.img||'',soldOut:!!c.soldOut,qty:c.qty??null})),gallery:(p.gallery||[]).slice(),
     sizes:(Array.isArray(p.sizes)&&p.sizes.length?p.sizes:[{name:p.size||'Standard'}]).map(z=>({name:String(z.name||'').trim(),soldOut:!!z.soldOut})).filter(z=>z.name)};
 }
 
@@ -330,15 +339,25 @@ async function publish(){
           const b=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64FromBytes(new Uint8Array(await blob.arrayBuffer())),encoding:'base64'})});
           tree.push({path,mode:'100644',type:'blob',sha:b.sha});
         }
+        busy(true,'Publication…','Mise à jour du stock');
+        const remote=await readStock(),merged={};
+        const baseQty=new Map();for(const p of baseline)for(const c of p.colors)baseQty.set(skey(p,c),c.qty);
+        for(const p of products)for(const c of p.colors){
+          const k=skey(p,c),mine=c.qty,was=baseQty.has(k)?baseQty.get(k):undefined;
+          let v=(mine!==was)?mine:(typeof remote[k]==='number'?remote[k]:mine);
+          if(typeof v==='number'&&v>=0)merged[k]=Math.floor(v);
+        }
         busy(true,'Publication…','Mise à jour du catalogue');
         const updated=new Date().toISOString();
         const json=JSON.stringify({updated,products:products.map(clean)},null,1);
         const jb=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:json,encoding:'utf-8'})});
         tree.push({path:DATA,mode:'100644',type:'blob',sha:jb.sha});
+        const sb=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:JSON.stringify({updated,stock:merged},null,1),encoding:'utf-8'})});
+        tree.push({path:STOCK,mode:'100644',type:'blob',sha:sb.sha});
         const t=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:head.tree.sha,tree})});
         const c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'Admin : '+summary,tree:t.sha,parents:[ref.object.sha]})});
         await gh(`/git/refs/heads/${BRANCH}`,{method:'PATCH',body:JSON.stringify({sha:c.sha,force:false})});
-        baseline=clone(products);pending.clear();lastUpdated=updated;
+        attachStock(merged);baseline=clone(products);pending.clear();lastUpdated=updated;
         busy(false);render();toast('Publié. Le site se met à jour dans environ 1 minute.','ok');
         return;
       }catch(e){if(attempt===0&&(e.status===409||e.status===422)){continue}throw e}
@@ -390,10 +409,11 @@ async function addImage(file,base,colorName){
 }
 
 // ── state helpers ─────────────────────────────────────
-const isOut=p=>p.soldOut||!p.colors.length||p.colors.every(c=>c.soldOut)||(p.sizes.length&&p.sizes.every(z=>z.soldOut));
+const cOut=c=>c.soldOut||c.qty===0;
+const isOut=p=>p.soldOut||!p.colors.length||p.colors.every(cOut)||(p.sizes.length&&p.sizes.every(z=>z.soldOut));
 const COLORS={'noir':'#1c1c1e','blanc':'#f4f2ee','blanche':'#f4f2ee','écru':'#efe6d2','beige':'#d9c6a8','camel':'#b07a45','marron':'#5a3a24','chocolat':'#3e2519','gris':'#7a7a7c','gris clair':'#bdbdbf','bleu':'#2f4a7a','bleu marine':'#1f2a44','bleu ciel':'#9cc3e6','vert':'#4f6b45','kaki':'#6b6a45','vert olive':'#6b6b3a','aubergine':'#4a2b3d','bordeaux':'#6e1f30','rose':'#e6a9b6','rose poudré':'#ecc7cd','rouge':'#b3262e','moutarde':'#c99a2e','orange':'#d9772b','jaune':'#e7c64a','violet':'#6a4c93','lilas':'#bfa6d3','turquoise':'#3aa6a0','doré':'#c6a15b','argent':'#b8b8bc'};
 const SIZE_PRESETS=[['Taille unique',['Standard']],['S → XL',['S','M','L','XL']],['XS → XXL',['XS','S','M','L','XL','XXL']],['36 → 44',['36','38','40','42','44']],['1 → 4',['1','2','3','4']]];
-const partOut=p=>!isOut(p)&&(p.colors.some(c=>c.soldOut)||p.sizes.some(z=>z.soldOut));
+const partOut=p=>!isOut(p)&&(p.colors.some(cOut)||p.sizes.some(z=>z.soldOut));
 const changedIds=()=>{
   const b=new Map(baseline.map(p=>[p.id,JSON.stringify(p)]));
   const now=new Map(products.map(p=>[p.id,JSON.stringify(p)]));
@@ -428,12 +448,14 @@ function render(){
     return true;
   });
   $('list').innerHTML=list.length?list.map(p=>{
-    const i=products.indexOf(p),c=p.colors.find(x=>!x.soldOut&&x.img)||p.colors.find(x=>x.img)||{img:p.gallery[0]};
-    const nOut=p.colors.filter(x=>x.soldOut).length,zOut=p.sizes.filter(z=>z.soldOut).length;
+    const i=products.indexOf(p),c=p.colors.find(x=>!cOut(x)&&x.img)||p.colors.find(x=>x.img)||{img:p.gallery[0]};
+    const nOut=p.colors.filter(cOut).length,zOut=p.sizes.filter(z=>z.soldOut).length;
+    const tracked=p.colors.filter(x=>x.qty!=null),totalQty=tracked.reduce((s,x)=>s+x.qty,0);
     const b=[];
     if(chg.has(p.id))b.push('<span class="bdg chg">Non publié</span>');
     if(isOut(p))b.push('<span class="bdg out">Épuisé</span>');
     else{if(nOut)b.push(`<span class="bdg part">${nOut} couleur${nOut>1?'s':''} épuisée${nOut>1?'s':''}</span>`);if(zOut)b.push(`<span class="bdg part">${zOut} taille${zOut>1?'s':''} épuisée${zOut>1?'s':''}</span>`)}
+    if(tracked.length&&!isOut(p))b.push(`<span class="bdg">${totalQty} en stock</span>`);
     if(p.hidden)b.push('<span class="bdg hid">Masqué</span>');
     if(p.featured)b.push('<span class="bdg feat">Accueil</span>');
     if(p.isNew)b.push('<span class="bdg">Nouveau</span>');
@@ -515,18 +537,19 @@ function renderEditor(){
   </div>
   <div class="sec">
     <h2>Couleurs et photos</h2>
-    <p class="sec-sub">Une photo par couleur, ou aucune : la couleur reprend alors la première photo. Marquez une couleur épuisée sans supprimer l'article.</p>
+    <p class="sec-sub">Une photo par couleur, ou aucune : la couleur reprend alors la première photo. Indiquez la quantité pour que le site la décompte à chaque commande et affiche « Épuisé » à 0. Laissez vide pour ne pas compter.</p>
     <datalist id="colorList">${Object.keys(COLORS).map(n=>`<option value="${n[0].toUpperCase()+n.slice(1)}">`).join('')}</datalist>
     <div class="colors">${p.colors.map((c,i)=>`
-      <div class="crow${c.soldOut?' out':''}">
+      <div class="crow${cOut(c)?' out':''}">
         <button class="cphoto${c.img?'':' none'}" data-cphoto="${i}" aria-label="${c.img?'Changer la photo':'Ajouter une photo'}">${c.img?`<img src="${esc(imgUrl(c.img))}" alt=""><span>Changer</span>`:'+ Photo'}</button>
         <div class="cfields">
           <div class="cline">
             <input type="text" value="${esc(c.name)}" placeholder="Noir, Beige…" list="colorList" data-cname="${i}" aria-label="Nom de la couleur">
             <label class="hex" title="Teinte de la pastille"><i style="background:${esc(c.hex.startsWith('#')?c.hex:'#cccccc')}"></i><input type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c.hex)?c.hex:'#cccccc')}" data-chex="${i}" aria-label="Teinte"></label>
           </div>
+          <div class="cline qline"><label for="q${i}">Quantité</label><input type="number" id="q${i}" inputmode="numeric" min="0" step="1" value="${c.qty??''}" placeholder="Non comptée" data-cqty="${i}">${c.qty===0?'<b class="q0">Épuisée</b>':''}</div>
           <div class="cacts">
-            <button class="mini-tg" role="switch" aria-checked="${!c.soldOut}" data-cstock="${i}"><span class="sw"></span><span>${c.soldOut?'Épuisée':'En stock'}</span></button>
+            <button class="mini-tg" role="switch" aria-checked="${!c.soldOut}" data-cstock="${i}"><span class="sw"></span><span>${c.soldOut?'Épuisée (manuel)':'En vente'}</span></button>
             <span class="mv">
               ${i>0?`<button class="linkbtn mute" data-cup="${i}">Monter</button>`:''}
               <button class="linkbtn" data-cdel="${i}">Retirer</button>
@@ -563,6 +586,12 @@ $('ed').addEventListener('input',e=>{
     const hx=COLORS[t.value.trim().toLowerCase()];
     if(hx){c.hex=hx;const row=t.closest('.cline');row.querySelector('.hex i').style.background=hx;row.querySelector('[data-chex]').value=hx}
   }
+  else if(t.dataset.cqty!==undefined){
+    const c=draft.colors[+t.dataset.cqty],v=t.value.trim();
+    c.qty=v===''?null:Math.max(0,Math.floor(+v)||0);
+    const row=t.closest('.crow');row.classList.toggle('out',cOut(c));
+    let tag=t.parentElement.querySelector('.q0');if(c.qty===0&&!tag){tag=document.createElement('b');tag.className='q0';tag.textContent='Épuisée';t.after(tag)}else if(c.qty!==0&&tag)tag.remove();
+  }
   else if(t.dataset.chex!==undefined){draft.colors[+t.dataset.chex].hex=t.value;t.previousElementSibling.style.background=t.value}
 });
 function addSize(){
@@ -583,7 +612,7 @@ $('ed').addEventListener('click',async e=>{
     if(p.sizes.length>1&&!await ask('Remplacer les tailles ?',`Les tailles actuelles seront remplacées par : ${list.join(', ')}.`,'Remplacer'))return;
     p.sizes=list.map(n=>({name:n,soldOut:false}));renderEditor();return;
   }
-  if(t.dataset.cbare){p.colors.push({name:'',hex:'#cccccc',img:'',soldOut:false});renderEditor();const ins=$('ed').querySelectorAll('[data-cname]');ins[ins.length-1].focus();return}
+  if(t.dataset.cbare){p.colors.push({name:'',hex:'#cccccc',img:'',soldOut:false,qty:null});renderEditor();const ins=$('ed').querySelectorAll('[data-cname]');ins[ins.length-1].focus();return}
   if(t.dataset.tg){
     const k=t.dataset.tg,v=t.getAttribute('aria-checked')!=='true';t.setAttribute('aria-checked',v);
     if(k==='instock')p.soldOut=!v;else if(k==='visible')p.hidden=!v;else p[k]=v;
@@ -597,7 +626,7 @@ $('ed').addEventListener('click',async e=>{
   }else if(t.dataset.cadd){
     const files=await pickFiles(true);if(!files.length)return;
     busy(true,'Préparation des photos…','');
-    try{for(const f of files){const {path,hex}=await addImage(f,p.name||'article','couleur');p.colors.push({name:'',hex,img:path,soldOut:false})}}
+    try{for(const f of files){const {path,hex}=await addImage(f,p.name||'article','couleur');p.colors.push({name:'',hex,img:path,soldOut:false,qty:null})}}
     catch(err){toast(err.message)}
     busy(false);renderEditor();
     const inputs=$('ed').querySelectorAll('[data-cname]');const last=inputs[inputs.length-files.length];if(last)last.focus();
