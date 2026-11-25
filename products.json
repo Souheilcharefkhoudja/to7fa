@@ -24,6 +24,12 @@
    "gallery": [
     "assets/products/top-tuhfa-beige-detail1.jpg",
     "assets/products/top-tuhfa-beige-beige.jpg"
+   ],
+   "sizes": [
+    {
+     "name": "Standard (36–42)",
+     "soldOut": false
+    }
    ]
   },
   {
@@ -54,6 +60,12 @@
    ],
    "gallery": [
     "assets/products/t-shirt-tuhfa-detail1.jpg"
+   ],
+   "sizes": [
+    {
+     "name": "Standard",
+     "soldOut": false
+    }
    ]
   },
   {
@@ -109,7 +121,13 @@
    "gallery": [
     "assets/products/jupe-tuhfa-detail1.jpg"
    ],
-   "featuredColor": 3
+   "featuredColor": 3,
+   "sizes": [
+    {
+     "name": "Standard",
+     "soldOut": false
+    }
+   ]
   },
   {
    "id": 4,
@@ -134,6 +152,12 @@
    "gallery": [
     "assets/products/jupe-polka-dots-detail1.jpg",
     "assets/products/jupe-polka-dots-detail2.jpg"
+   ],
+   "sizes": [
+    {
+     "name": "Standard",
+     "soldOut": false
+    }
    ]
   },
   {
@@ -188,6 +212,12 @@
    ],
    "gallery": [
     "assets/products/pantalon-tuhfa-detail1.jpg"
+   ],
+   "sizes": [
+    {
+     "name": "Standard",
+     "soldOut": false
+    }
    ]
   },
   {
@@ -218,6 +248,12 @@
    ],
    "gallery": [
     "assets/products/robe-tuhfa-detail1.jpg"
+   ],
+   "sizes": [
+    {
+     "name": "Standard",
+     "soldOut": false
+    }
    ]
   },
   {
@@ -259,7 +295,13 @@
     }
    ],
    "gallery": [],
-   "featuredColor": 2
+   "featuredColor": 2,
+   "sizes": [
+    {
+     "name": "Standard",
+     "soldOut": false
+    }
+   ]
   },
   {
    "id": 8,
@@ -300,7 +342,13 @@
     }
    ],
    "gallery": [],
-   "featuredColor": 1
+   "featuredColor": 1,
+   "sizes": [
+    {
+     "name": "Standard",
+     "soldOut": false
+    }
+   ]
   },
   {
    "id": 9,
@@ -325,6 +373,12 @@
    "gallery": [
     "assets/products/veston-tuhfa-detail1.jpg",
     "assets/products/veston-tuhfa-detail2.jpg"
+   ],
+   "sizes": [
+    {
+     "name": "Standard",
+     "soldOut": false
+    }
    ]
   }
  ]

@@ -267,9 +267,20 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
 .tag.out{background:var(--ink);color:var(--paper)}
 .tag.promo{background:var(--damask);color:var(--paper)}
 .tag+.tag{top:48px}
-.sw.x::before,.mcol.x::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--ink);transform:rotate(45deg);border-radius:1px;z-index:1}
-.mcol.x{opacity:.55}
+.sw.so::before,.mcol.so::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--ink);transform:rotate(45deg);border-radius:1px;z-index:1}
+.mcol.so{opacity:.55}
 .m-out{color:var(--damask);font-weight:600}
+.m-sizes{display:flex;gap:8px;flex-wrap:wrap}
+.msz{min-width:52px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:500;position:relative;overflow:hidden;transition:border-color .2s,background .2s,color .2s}
+.msz:hover{border-color:var(--ink)}
+.msz.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.msz.so{color:var(--mute);background:linear-gradient(to top right,transparent calc(50% - .75px),var(--line) calc(50% - .75px),var(--line) calc(50% + .75px),transparent calc(50% + .75px))}
+.msz.so.active{background:var(--mute);color:var(--paper)}
+.m-sizes.nudge{animation:nudge .5s}
+@keyframes nudge{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.card-sizes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--mute)}
+.card-sizes span{border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.card-sizes span.so{text-decoration:line-through;opacity:.6}
 .btn:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
 @media(max-width:980px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -329,7 +340,7 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
   .sw::before{content:'';width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(43,24,32,.18)}
   .sw::after{inset:2px}
   .sw:nth-child(n+5){display:none}
-  .sw.x::before{width:18px;height:18px;left:auto;top:auto;bottom:auto;transform:none;border-radius:50%;background:linear-gradient(135deg,transparent 46%,var(--ink) 47%,var(--ink) 53%,transparent 54%),var(--c)}
+  .sw.so::before{width:18px;height:18px;left:auto;top:auto;bottom:auto;transform:none;border-radius:50%;background:linear-gradient(135deg,transparent 46%,var(--ink) 47%,var(--ink) 53%,transparent 54%),var(--c)}
   .sws::after{content:attr(data-more);font-size:12px;color:var(--mute);margin-left:2px}
   .card-meta{margin-top:4px}
   /* cart bar */
@@ -624,7 +635,9 @@ const cssv=v=>String(v??'').replace(/[;"'<>{}\\]/g,'');
 const src=v=>esc(String(v??'').replace(/^javascript:/i,''));
 let products=[];
 const visible=()=>products.filter(p=>!p.hidden);
-const isOut=p=>p.soldOut||!p.colors.length||p.colors.every(c=>c.soldOut);
+const isOut=p=>p.soldOut||!p.colors.length||p.colors.every(c=>c.soldOut)||p.sizes.every(z=>z.soldOut);
+const multiSize=p=>p.sizes.length>1;
+const sizeLabel=p=>p.sizes.length===1?p.sizes[0].name:p.sizes.map(z=>z.name).join(' · ');
 const firstIn=p=>{const i=p.colors.findIndex(c=>!c.soldOut);return i<0?0:i};
 const cats=()=>[...new Set(visible().map(p=>p.category))];
 const byId=id=>products.find(p=>p.id===id);
@@ -632,8 +645,15 @@ function normalize(p){
   return {id:+p.id,name:String(p.name||'Sans nom'),category:String(p.category||'Autres'),price:+p.price||0,oldPrice:+p.oldPrice||0,
     size:String(p.size||'Standard'),desc:String(p.desc||''),isNew:!!p.isNew,featured:!!p.featured,hidden:!!p.hidden,soldOut:!!p.soldOut,
     featuredColor:+p.featuredColor||0,
-    colors:(p.colors||[]).filter(c=>c&&c.img).map(c=>({name:String(c.name||''),hex:String(c.hex||'#ccc'),img:String(c.img),soldOut:!!c.soldOut})),
-    gallery:(p.gallery||[]).map(String)};
+    colors:(p.colors||[]).filter(Boolean).map(c=>({name:String(c.name||''),hex:String(c.hex||'#ccc'),img:String(c.img||''),soldOut:!!c.soldOut})),
+    gallery:(p.gallery||[]).map(String),
+    sizes:(Array.isArray(p.sizes)&&p.sizes.length?p.sizes:[{name:p.size||'Standard'}]).filter(z=>z&&String(z.name||'').trim()).map(z=>({name:String(z.name).trim(),soldOut:!!z.soldOut}))};
+}
+function withFallbackImages(p){
+  const fb=(p.colors.find(c=>c.img)||{}).img||p.gallery[0]||'';
+  p.colors.forEach(c=>{if(!c.img)c.img=fb});
+  if(!p.sizes.length)p.sizes=[{name:'Standard',soldOut:false}];
+  return p;
 }
 const priceHTML=p=>(p.oldPrice>p.price?`<span class="old">${fmt(p.oldPrice)}</span>`:'')+fmt(p.price);
 
@@ -643,19 +663,22 @@ function cardHTML(p){
   const others=p.colors.filter((_,i)=>i!==ci);
   const alt=others.length?others[0].img:(p.gallery[0]||c.img);
   const sws=p.colors.length>1
-    ?p.colors.map((cc,i)=>`<button class="sw${i===ci?' on':''}${cc.soldOut?' x':''}" style="background:${cssv(cc.hex)};--c:${cssv(cc.hex)}" title="${esc(cc.name)}${cc.soldOut?' (épuisé)':''}" aria-label="${esc(p.name)}, ${esc(cc.name)}${cc.soldOut?', épuisé':''}" onclick="setCardColor(${p.id},${i})"></button>`).join('')+`<span class="sw-label">${p.colors.length} coloris</span>`
+    ?p.colors.map((cc,i)=>`<button class="sw${i===ci?' on':''}${cc.soldOut?' so':''}" style="background:${cssv(cc.hex)};--c:${cssv(cc.hex)}" title="${esc(cc.name)}${cc.soldOut?' (épuisé)':''}" aria-label="${esc(p.name)}, ${esc(cc.name)}${cc.soldOut?', épuisé':''}" onclick="setCardColor(${p.id},${i})"></button>`).join('')+`<span class="sw-label">${p.colors.length} coloris</span>`
     :`<span class="sw-label" style="display:inline">${esc(c.name)}</span>`;
   const tags=(out?'<span class="tag out">Épuisé</span>':'')+(!out&&p.oldPrice>p.price?`<span class="tag promo">−${Math.round((1-p.price/p.oldPrice)*100)} %</span>`:'')+(p.isNew&&!out?'<span class="tag">Nouveau</span>':'');
   const canAdd=!out&&!c.soldOut;
+  const quickAct=multiSize(p)?`openModal(${p.id},${ci})`:`addToCart(null,${p.id},${ci},0)`;
+  const quickTxt=multiSize(p)?'Choisir la taille':`Ajouter · ${esc(c.name)}`;
   return `<article class="card${out?' out':''}" id="card-${p.id}">
     <div class="card-media">
       <img src="${src(c.img)}" alt="${esc(p.name)} ${esc(c.name)}" loading="lazy">
       <img class="alt" src="${src(alt)}" alt="" loading="lazy">
       ${tags}
       <button class="card-open" onclick="openModal(${p.id},${ci})" aria-label="Voir ${esc(p.name)}"></button>
-      ${canAdd?`<button class="quick" onclick="addToCart(null,${p.id},${ci})">Ajouter · ${esc(c.name)}</button>`:''}
+      ${canAdd?`<button class="quick" onclick="${quickAct}">${quickTxt}</button>`:''}
     </div>
     <div class="card-body"><h3 class="card-name"><button onclick="openModal(${p.id},${ci})">${esc(p.name)}</button></h3><span class="price">${priceHTML(p)}</span></div>
+    ${multiSize(p)?`<div class="card-sizes">${p.sizes.map(z=>`<span class="${z.soldOut?'so':''}">${esc(z.name)}</span>`).join('')}</div>`:''}
     <div class="card-meta"><div class="sws"${p.colors.length>4?` data-more="+${p.colors.length-4}"`:''}>${sws}</div></div>
   </article>`;
 }
@@ -705,7 +728,7 @@ async function loadProducts(){
     const r=await fetch('products.json?v='+Date.now(),{cache:'no-store'});
     if(!r.ok)throw new Error(r.status);
     const d=await r.json();
-    products=(d.products||[]).map(normalize).filter(p=>p.colors.length);
+    products=(d.products||[]).map(normalize).map(withFallbackImages).filter(p=>p.colors.length&&p.colors[0].img);
     renderAll();
   }catch(e){
     document.getElementById('grid').innerHTML='<p class="empty-grid">La collection n\'a pas pu être chargée. Vérifiez votre connexion et rechargez la page.</p>';
@@ -714,15 +737,17 @@ async function loadProducts(){
 }
 
 // ── CART ──────────────────────────────────────────────
-function addToCart(e,id,ci=0){
+function addToCart(e,id,ci=0,si){
   if(e&&e.stopPropagation)e.stopPropagation();
   const p=byId(id);if(!p)return;const c=p.colors[ci]||p.colors[0];
-  if(isOut(p)||c.soldOut){showToast(`${p.name} · ${c.name} est épuisé`);return}
-  const key=p.id+'|'+c.name,ex=cart.find(x=>x.key===key);
+  if(si===undefined||si<0){if(multiSize(p)){openModal(id,ci);return}si=0}
+  const z=p.sizes[si]||p.sizes[0];
+  if(isOut(p)||c.soldOut||z.soldOut){showToast(`${p.name} · ${c.name}${multiSize(p)?' · '+z.name:''} est épuisé`);return}
+  const key=p.id+'|'+c.name+'|'+z.name,ex=cart.find(x=>x.key===key);
   if(ex)ex.qty++;
-  else cart.push({key,id:p.id,name:p.name,category:p.category,price:p.price,color:c.name,size:p.size,img:c.img,qty:1});
+  else cart.push({key,id:p.id,name:p.name,category:p.category,price:p.price,color:c.name,size:z.name,img:c.img,qty:1});
   updateCart();
-  if(isPhone()){closeModal();showToast(`${p.name} · ${c.name} ajouté`)}else openCart();
+  if(isPhone()){closeModal();showToast(`${p.name} · ${c.name}${multiSize(p)?' · '+z.name:''} ajouté`)}else openCart();
   const n=document.getElementById('cartCount');n.classList.add('bump');setTimeout(()=>n.classList.remove('bump'),300);
 }
 function removeFromCart(key){cart=cart.filter(x=>x.key!==key);updateCart()}
@@ -740,7 +765,7 @@ function updateCart(){
     <div class="cart-img"><img src="${src(it.img)}" alt="${esc(it.name)}"></div>
     <div>
       <div class="ci-name">${esc(it.name)}</div>
-      <div class="ci-meta">${esc(it.color)}, taille ${esc(it.size.toLowerCase())}</div>
+      <div class="ci-meta">${esc(it.color)} · taille ${esc(it.size)}</div>
       <div class="qty-row">
         <button class="qty-b" onclick="changeQty('${it.key}',-1)" aria-label="Retirer un">−</button>
         <span class="qty-val">${it.qty}</span>
@@ -757,14 +782,15 @@ document.getElementById('cartToggle').addEventListener('click',()=>document.getE
 updateCart();
 
 // ── PRODUCT ───────────────────────────────────────────
-let modalState={id:null,ci:0};
+let modalState={id:null,ci:0,si:-1};
 function openModal(id,ci){const p=byId(id);if(!p)return;if(ci===undefined)ci=firstIn(p);
-  modalState={id,ci};renderModal();
+  const ins=p.sizes.map((z,i)=>z.soldOut?-1:i).filter(i=>i>=0);
+  modalState={id,ci,si:multiSize(p)?(ins.length===1?ins[0]:-1):0};renderModal();
   document.getElementById('modalVeil').classList.add('open');
 }
 function renderModal(){
   const p=byId(modalState.id);if(!p)return;if(modalState.ci>=p.colors.length)modalState.ci=0;const c=p.colors[modalState.ci];
-  const out=isOut(p),cOut=out||c.soldOut;
+  const out=isOut(p),cOut=out||c.soldOut,ms=multiSize(p),z=modalState.si>=0?p.sizes[modalState.si]:null,zOut=!!(z&&z.soldOut);
   const imgs=[c.img,...p.gallery.filter(g=>g!==c.img)];
   const box=document.getElementById('modalBox');
   box.innerHTML=`
@@ -783,13 +809,17 @@ function renderModal(){
       <div class="modal-price">${priceHTML(p)}</div>
       <p class="modal-desc">${esc(p.desc)}</p>
       <div class="m-lbl">Couleur <span>${esc(c.name)}${cOut?' · <b class="m-out">épuisé</b>':''}</span></div>
-      <div class="modal-colors">${p.colors.map((cc,i)=>`<button class="mcol${i===modalState.ci?' active':''}${cc.soldOut||out?' x':''}" style="background:${cssv(cc.hex)}" title="${esc(cc.name)}${cc.soldOut?' (épuisé)':''}" aria-label="${esc(cc.name)}${cc.soldOut?', épuisé':''}" onclick="selectColor(${i})"></button>`).join('')}</div>
-      <div class="m-lbl">Taille</div>
-      <div class="m-size">${esc(p.size)}</div>
+      <div class="modal-colors">${p.colors.map((cc,i)=>`<button class="mcol${i===modalState.ci?' active':''}${cc.soldOut||out?' so':''}" style="background:${cssv(cc.hex)}" title="${esc(cc.name)}${cc.soldOut?' (épuisé)':''}" aria-label="${esc(cc.name)}${cc.soldOut?', épuisé':''}" onclick="selectColor(${i})"></button>`).join('')}</div>
+      <div class="m-lbl">Taille${ms?` <span>${z?esc(z.name)+(zOut?' · <b class="m-out">épuisée</b>':''):'à choisir'}</span>`:''}</div>
+      ${ms
+        ?`<div class="m-sizes" id="mSizes">${p.sizes.map((zz,i)=>`<button class="msz${i===modalState.si?' active':''}${zz.soldOut?' so':''}" onclick="selectSize(${i})" aria-pressed="${i===modalState.si}" ${zz.soldOut?'aria-label="'+esc(zz.name)+', épuisée"':''}>${esc(zz.name)}</button>`).join('')}</div>`
+        :`<div class="m-size">${esc(p.sizes[0].name)}</div>`}
       <div class="m-fine"><span>Paiement à la livraison</span><span>À domicile ou en Stop Desk, dans 56 wilayas</span></div>
       <div class="m-buy">${cOut
         ?`<button class="btn modal-add" disabled>${out?'Épuisé':'Épuisé dans cette couleur'}</button>`
-        :`<button class="btn modal-add" onclick="addToCart(null,${p.id},modalState.ci);if(!isPhone())closeModal()">Ajouter au panier · ${fmt(p.price)}</button>`}</div>
+        :zOut?`<button class="btn modal-add" disabled>Épuisé dans cette taille</button>`
+        :(ms&&!z)?`<button class="btn modal-add" onclick="needSize()">Choisir une taille</button>`
+        :`<button class="btn modal-add" onclick="addToCart(null,${p.id},modalState.ci,modalState.si);if(!isPhone())closeModal()">Ajouter au panier · ${fmt(p.price)}</button>`}</div>
     </div>`;
   const tr=document.getElementById('mTrack');
   tr.addEventListener('scroll',()=>{
@@ -800,6 +830,8 @@ function renderModal(){
   },{passive:true});
 }
 function goSlide(i){const tr=document.getElementById('mTrack');tr.scrollTo({left:i*tr.clientWidth,behavior:'smooth'})}
+function selectSize(i){const st=document.getElementById('modalBox').scrollTop;modalState.si=i;renderModal();document.getElementById('modalBox').scrollTop=st}
+function needSize(){const el=document.getElementById('mSizes');if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge')}
 function selectColor(i){const st=document.getElementById('modalBox').scrollTop;modalState.ci=i;renderModal();document.getElementById('modalBox').scrollTop=st}
 function closeModal(){document.getElementById('modalVeil').classList.remove('open')}
 document.getElementById('modalVeil').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
