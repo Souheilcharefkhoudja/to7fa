@@ -1,0 +1,331 @@
+{
+ "updated": "2026-11-25T13:52:41.427Z",
+ "products": [
+  {
+   "id": 1,
+   "name": "Top Tuhfa",
+   "category": "Tops",
+   "price": 2800,
+   "oldPrice": null,
+   "size": "Standard (36–42)",
+   "desc": "Top côtelé en maille douce, finition dentelle aux poignets. Taille standard, convient du 36 au 42.",
+   "isNew": false,
+   "featured": false,
+   "hidden": false,
+   "soldOut": false,
+   "colors": [
+    {
+     "name": "Beige",
+     "hex": "#d9c3a3",
+     "img": "assets/products/top-tuhfa-beige-detail2.jpg",
+     "soldOut": false
+    }
+   ],
+   "gallery": [
+    "assets/products/top-tuhfa-beige-detail1.jpg",
+    "assets/products/top-tuhfa-beige-beige.jpg"
+   ]
+  },
+  {
+   "id": 2,
+   "name": "T-Shirt Tuhfa",
+   "category": "Tops",
+   "price": 3200,
+   "oldPrice": null,
+   "size": "Standard",
+   "desc": "T-shirt oversize à manches longues, coupe ample et confortable. Disponible en blanc et noir.",
+   "isNew": false,
+   "featured": false,
+   "hidden": false,
+   "soldOut": false,
+   "colors": [
+    {
+     "name": "Blanc",
+     "hex": "#f4f2ee",
+     "img": "assets/products/t-shirt-tuhfa-blanc.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Noir",
+     "hex": "#1c1c1e",
+     "img": "assets/products/t-shirt-tuhfa-noir.jpg",
+     "soldOut": false
+    }
+   ],
+   "gallery": [
+    "assets/products/t-shirt-tuhfa-detail1.jpg"
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Jupe Tuhfa",
+   "category": "Jupes",
+   "price": 3200,
+   "oldPrice": null,
+   "size": "Standard",
+   "desc": "Jupe longue évasée avec ceinture, tombé fluide. Disponible en 6 coloris.",
+   "isNew": false,
+   "featured": true,
+   "hidden": false,
+   "soldOut": false,
+   "colors": [
+    {
+     "name": "Noir",
+     "hex": "#1c1c1e",
+     "img": "assets/products/jupe-tuhfa-noir.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Bleu",
+     "hex": "#2a3350",
+     "img": "assets/products/jupe-tuhfa-bleu.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Marron",
+     "hex": "#4a2c26",
+     "img": "assets/products/jupe-tuhfa-marron.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Aubergine",
+     "hex": "#7a2236",
+     "img": "assets/products/jupe-tuhfa-aubergine.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Beige",
+     "hex": "#d6cbbd",
+     "img": "assets/products/jupe-tuhfa-beige.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Gris",
+     "hex": "#6f6f72",
+     "img": "assets/products/jupe-tuhfa-gris.jpg",
+     "soldOut": false
+    }
+   ],
+   "gallery": [
+    "assets/products/jupe-tuhfa-detail1.jpg"
+   ],
+   "featuredColor": 3
+  },
+  {
+   "id": 4,
+   "name": "Jupe Polka Dots",
+   "category": "Jupes",
+   "price": 3200,
+   "oldPrice": null,
+   "size": "Standard",
+   "desc": "Jupe longue blanche à pois noirs, coupe évasée. Une pièce intemporelle.",
+   "isNew": false,
+   "featured": false,
+   "hidden": false,
+   "soldOut": false,
+   "colors": [
+    {
+     "name": "Blanche",
+     "hex": "radial-gradient(#1a1a1a 22%,transparent 26%) 0 0/4px 4px,#f4f2ee",
+     "img": "assets/products/jupe-polka-dots-blanche.jpg",
+     "soldOut": false
+    }
+   ],
+   "gallery": [
+    "assets/products/jupe-polka-dots-detail1.jpg",
+    "assets/products/jupe-polka-dots-detail2.jpg"
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Pantalon Tuhfa",
+   "category": "Pantalons",
+   "price": 3900,
+   "oldPrice": null,
+   "size": "Standard",
+   "desc": "Pantalon large à plis, taille haute. Disponible en 6 coloris.",
+   "isNew": false,
+   "featured": false,
+   "hidden": false,
+   "soldOut": false,
+   "colors": [
+    {
+     "name": "Noir",
+     "hex": "#1c1c1e",
+     "img": "assets/products/pantalon-tuhfa-noir.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Bleu",
+     "hex": "#3e5590",
+     "img": "assets/products/pantalon-tuhfa-bleu.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Marron",
+     "hex": "#5a3a24",
+     "img": "assets/products/pantalon-tuhfa-marron.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Aubergine",
+     "hex": "#3f2b48",
+     "img": "assets/products/pantalon-tuhfa-aubergine.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Beige",
+     "hex": "#ddd3c4",
+     "img": "assets/products/pantalon-tuhfa-beige.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Gris",
+     "hex": "#56637d",
+     "img": "assets/products/pantalon-tuhfa-gris.jpg",
+     "soldOut": false
+    }
+   ],
+   "gallery": [
+    "assets/products/pantalon-tuhfa-detail1.jpg"
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Robe Tuhfa",
+   "category": "Robes",
+   "price": 3950,
+   "oldPrice": null,
+   "size": "Standard",
+   "desc": "Robe longue avec fente contrastée et ceinture à nouer. Disponible en noir et beige.",
+   "isNew": false,
+   "featured": false,
+   "hidden": false,
+   "soldOut": false,
+   "colors": [
+    {
+     "name": "Noir",
+     "hex": "#1c1c1e",
+     "img": "assets/products/robe-tuhfa-noir.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Beige",
+     "hex": "#d8c8b0",
+     "img": "assets/products/robe-tuhfa-beige.jpg",
+     "soldOut": false
+    }
+   ],
+   "gallery": [
+    "assets/products/robe-tuhfa-detail1.jpg"
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Abaya Tuhfa",
+   "category": "Abayas",
+   "price": 3500,
+   "oldPrice": null,
+   "size": "Standard",
+   "desc": "Abaya ample boutonnée sur toute la longueur, tissu fluide. Disponible en 4 coloris.",
+   "isNew": false,
+   "featured": true,
+   "hidden": false,
+   "soldOut": false,
+   "colors": [
+    {
+     "name": "Noir",
+     "hex": "#1c1c1e",
+     "img": "assets/products/abaya-tuhfa-noir.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Bleu",
+     "hex": "#262c45",
+     "img": "assets/products/abaya-tuhfa-bleu.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Beige",
+     "hex": "#d6c4a8",
+     "img": "assets/products/abaya-tuhfa-beige.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Vert",
+     "hex": "#5d6b4c",
+     "img": "assets/products/abaya-tuhfa-detail1.jpg",
+     "soldOut": false
+    }
+   ],
+   "gallery": [],
+   "featuredColor": 2
+  },
+  {
+   "id": 8,
+   "name": "Veste Hiver Tuhfa",
+   "category": "Vestes",
+   "price": 6200,
+   "oldPrice": null,
+   "size": "Standard",
+   "desc": "Veste d’hiver croisée à col montant, ceinture à nouer. Disponible en 4 coloris.",
+   "isNew": true,
+   "featured": true,
+   "hidden": false,
+   "soldOut": false,
+   "colors": [
+    {
+     "name": "Noir",
+     "hex": "#1c1c1e",
+     "img": "assets/products/veste-hiver-tuhfa-noir.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Bleu",
+     "hex": "#2f4fa3",
+     "img": "assets/products/veste-hiver-tuhfa-bleu.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Marron",
+     "hex": "#9b6a2c",
+     "img": "assets/products/veste-hiver-tuhfa-marron.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Vert",
+     "hex": "#5b6847",
+     "img": "assets/products/veste-hiver-tuhfa-vert.jpg",
+     "soldOut": false
+    }
+   ],
+   "gallery": [],
+   "featuredColor": 1
+  },
+  {
+   "id": 9,
+   "name": "Veston Tuhfa",
+   "category": "Vestes",
+   "price": 4500,
+   "oldPrice": null,
+   "size": "Standard",
+   "desc": "Veston en tapisserie à motifs fleuris, à porter sur une tenue unie.",
+   "isNew": false,
+   "featured": false,
+   "hidden": false,
+   "soldOut": false,
+   "colors": [
+    {
+     "name": "Motif fleuri",
+     "hex": "linear-gradient(135deg,#1c1c1e 45%,#b5484f 45%,#b5484f 60%,#4a6a4a 60%)",
+     "img": "assets/products/veston-tuhfa-noir.jpg",
+     "soldOut": false
+    }
+   ],
+   "gallery": [
+    "assets/products/veston-tuhfa-detail1.jpg",
+    "assets/products/veston-tuhfa-detail2.jpg"
+   ]
+  }
+ ]
+}

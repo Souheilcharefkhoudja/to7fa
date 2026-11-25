@@ -111,7 +111,7 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
 
 /* categories */
 .cats{padding-bottom:clamp(56px,8vw,112px)}
-.cat-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1vw,14px);margin-top:clamp(24px,3vw,40px)}
+.cat-row{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:clamp(8px,1vw,14px);margin-top:clamp(24px,3vw,40px)}
 .cat{position:relative;display:block;width:100%;text-align:left;overflow:hidden;background:var(--petal);aspect-ratio:2/3}
 .cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
 .cat:hover img{transform:scale(1.05)}
@@ -259,6 +259,18 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
 .co-success-msg [lang=ar]{font-family:var(--ar);font-size:22px;color:var(--ink);display:block;margin-top:8px}
 
 /* responsive */
+/* stock + loading */
+.trip figure.ph{aspect-ratio:4/5}
+.old{font-family:var(--serif);font-size:.82em;color:var(--mute);text-decoration:line-through;margin-right:8px;font-weight:400}
+.card.out .card-media img{filter:grayscale(.5);opacity:.6}
+.card.out .quick{display:none}
+.tag.out{background:var(--ink);color:var(--paper)}
+.tag.promo{background:var(--damask);color:var(--paper)}
+.tag+.tag{top:48px}
+.sw.x::before,.mcol.x::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--ink);transform:rotate(45deg);border-radius:1px;z-index:1}
+.mcol.x{opacity:.55}
+.m-out{color:var(--damask);font-weight:600}
+.btn:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
 @media(max-width:980px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cat-row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(160px,38vw);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);scrollbar-width:none}
@@ -317,6 +329,7 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
   .sw::before{content:'';width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(43,24,32,.18)}
   .sw::after{inset:2px}
   .sw:nth-child(n+5){display:none}
+  .sw.x::before{width:18px;height:18px;left:auto;top:auto;bottom:auto;transform:none;border-radius:50%;background:linear-gradient(135deg,transparent 46%,var(--ink) 47%,var(--ink) 53%,transparent 54%),var(--c)}
   .sws::after{content:attr(data-more);font-size:12px;color:var(--mute);margin-left:2px}
   .card-meta{margin-top:4px}
   /* cart bar */
@@ -385,11 +398,7 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
 <main>
 <section class="cover wrap" id="home">
   <h1 class="masthead" aria-label="Tuhfa"><span>تحفة</span></h1>
-  <div class="trip">
-    <figure onclick="openModal(7,2)"><img src="assets/products/abaya-tuhfa-beige.jpg" alt="Abaya Tuhfa beige" fetchpriority="high"><figcaption><b>Abaya Tuhfa</b><span>3 500 DA</span></figcaption></figure>
-    <figure onclick="openModal(8,1)"><img src="assets/products/veste-hiver-tuhfa-bleu.jpg" alt="Veste Hiver Tuhfa bleue" fetchpriority="high"><figcaption><b>Veste Hiver</b><span>6 200 DA</span></figcaption></figure>
-    <figure onclick="openModal(3,3)"><img src="assets/products/jupe-tuhfa-aubergine.jpg" alt="Jupe Tuhfa aubergine"><figcaption><b>Jupe Tuhfa</b><span>3 200 DA</span></figcaption></figure>
-  </div>
+  <div class="trip" id="trip"><figure class="ph"></figure><figure class="ph"></figure><figure class="ph"></figure></div>
   <div class="cover-foot">
     <p class="lede">Abayas, jupes, pantalons et vestes pour tous les jours. Payés à la livraison, livrés dans 56 wilayas.</p>
     <a class="btn" href="#shop">Voir la collection</a>
@@ -414,15 +423,9 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
     </div>
     <div class="tabs" id="filterBar" role="tablist">
       <button class="tab on" data-cat="all" onclick="filter('all')">Tout</button>
-      <button class="tab" data-cat="Abayas" onclick="filter('Abayas')">Abayas</button>
-      <button class="tab" data-cat="Jupes" onclick="filter('Jupes')">Jupes</button>
-      <button class="tab" data-cat="Pantalons" onclick="filter('Pantalons')">Pantalons</button>
-      <button class="tab" data-cat="Robes" onclick="filter('Robes')">Robes</button>
-      <button class="tab" data-cat="Tops" onclick="filter('Tops')">Tops</button>
-      <button class="tab" data-cat="Vestes" onclick="filter('Vestes')">Vestes</button>
     </div>
   </div>
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid"><p class="empty-grid">Chargement de la collection…</p></div>
 </section>
 
 <section class="cats wrap" id="categories">
@@ -436,8 +439,8 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
     <div class="atelier-txt">
       <p class="atelier-ar" lang="ar" dir="rtl">كل قطعة مصنوعة بحب</p>
       <p class="atelier-fr">Tuhfa veut dire « chef-d'œuvre ». C'est ce que nous cherchons dans chaque pièce : un beau tissu, une coupe qui tombe bien, une couleur qui se porte longtemps.</p>
-      <p class="atelier-p">Les jupes et les pantalons existent en six coloris, les vestes d'hiver en quatre. Choisissez la couleur sur la fiche, nous confirmons tout par téléphone.</p>
-      <button class="btn" onclick="filterAndScroll('Vestes')">Voir les vestes</button>
+      <p class="atelier-p">La plupart des modèles existent en plusieurs coloris. Choisissez la couleur sur la fiche, nous confirmons tout par téléphone.</p>
+      <a class="btn" href="#shop">Voir la collection</a>
     </div>
   </div>
 </section>
@@ -528,76 +531,6 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
 <script>
 const SHEET_URL='https://script.google.com/macros/s/AKfycbyzn76DB5S7bAgov37S1wSpJnXpRgQ5WJE3GzgONNU1tl5yqzL4tRtbhnUlA7i8H_JG/exec';
 
-// ── CATALOGUE ─────────────────────────────────────────
-// Pour modifier un produit : changer le prix, la description ou isNew ici.
-// Les photos sont dans assets/products/ ; chaque couleur a sa propre photo.
-const IMG='assets/products/';
-const POLKA='radial-gradient(#1a1a1a 22%,transparent 26%) 0 0/4px 4px,#f4f2ee';
-const catalog=[
-  {id:1,name:'Top Tuhfa',category:'Tops',price:2800,size:'Standard (36–42)',isNew:false,
-   desc:'Top côtelé en maille douce, finition dentelle aux poignets. Taille standard, convient du 36 au 42.',
-   colors:[{name:'Beige',hex:'#d9c3a3',img:'top-tuhfa-beige-detail2.jpg'}],
-   gallery:['top-tuhfa-beige-detail1.jpg','top-tuhfa-beige-beige.jpg']},
-  {id:2,name:'T-Shirt Tuhfa',category:'Tops',price:3200,size:'Standard',isNew:false,
-   desc:'T-shirt oversize à manches longues, coupe ample et confortable. Disponible en blanc et noir.',
-   colors:[{name:'Blanc',hex:'#f4f2ee',img:'t-shirt-tuhfa-blanc.jpg'},
-           {name:'Noir',hex:'#1c1c1e',img:'t-shirt-tuhfa-noir.jpg'}],
-   gallery:['t-shirt-tuhfa-detail1.jpg']},
-  {id:3,name:'Jupe Tuhfa',category:'Jupes',price:3200,size:'Standard',isNew:false,
-   desc:'Jupe longue évasée avec ceinture, tombé fluide. Disponible en 6 coloris.',
-   colors:[{name:'Noir',hex:'#1c1c1e',img:'jupe-tuhfa-noir.jpg'},
-           {name:'Bleu',hex:'#2a3350',img:'jupe-tuhfa-bleu.jpg'},
-           {name:'Marron',hex:'#4a2c26',img:'jupe-tuhfa-marron.jpg'},
-           {name:'Aubergine',hex:'#7a2236',img:'jupe-tuhfa-aubergine.jpg'},
-           {name:'Beige',hex:'#d6cbbd',img:'jupe-tuhfa-beige.jpg'},
-           {name:'Gris',hex:'#6f6f72',img:'jupe-tuhfa-gris.jpg'}],
-   gallery:['jupe-tuhfa-detail1.jpg']},
-  {id:4,name:'Jupe Polka Dots',category:'Jupes',price:3200,size:'Standard',isNew:false,
-   desc:'Jupe longue blanche à pois noirs, coupe évasée. Une pièce intemporelle.',
-   colors:[{name:'Blanche',hex:POLKA,img:'jupe-polka-dots-blanche.jpg'}],
-   gallery:['jupe-polka-dots-detail1.jpg','jupe-polka-dots-detail2.jpg']},
-  {id:5,name:'Pantalon Tuhfa',category:'Pantalons',price:3900,size:'Standard',isNew:false,
-   desc:'Pantalon large à plis, taille haute. Disponible en 6 coloris.',
-   colors:[{name:'Noir',hex:'#1c1c1e',img:'pantalon-tuhfa-noir.jpg'},
-           {name:'Bleu',hex:'#3e5590',img:'pantalon-tuhfa-bleu.jpg'},
-           {name:'Marron',hex:'#5a3a24',img:'pantalon-tuhfa-marron.jpg'},
-           {name:'Aubergine',hex:'#3f2b48',img:'pantalon-tuhfa-aubergine.jpg'},
-           {name:'Beige',hex:'#ddd3c4',img:'pantalon-tuhfa-beige.jpg'},
-           {name:'Gris',hex:'#56637d',img:'pantalon-tuhfa-gris.jpg'}],
-   gallery:['pantalon-tuhfa-detail1.jpg']},
-  {id:6,name:'Robe Tuhfa',category:'Robes',price:3950,size:'Standard',isNew:false,
-   desc:'Robe longue avec fente contrastée et ceinture à nouer. Disponible en noir et beige.',
-   colors:[{name:'Noir',hex:'#1c1c1e',img:'robe-tuhfa-noir.jpg'},
-           {name:'Beige',hex:'#d8c8b0',img:'robe-tuhfa-beige.jpg'}],
-   gallery:['robe-tuhfa-detail1.jpg']},
-  {id:7,name:'Abaya Tuhfa',category:'Abayas',price:3500,size:'Standard',isNew:false,
-   desc:'Abaya ample boutonnée sur toute la longueur, tissu fluide. Disponible en 4 coloris.',
-   colors:[{name:'Noir',hex:'#1c1c1e',img:'abaya-tuhfa-noir.jpg'},
-           {name:'Bleu',hex:'#262c45',img:'abaya-tuhfa-bleu.jpg'},
-           {name:'Beige',hex:'#d6c4a8',img:'abaya-tuhfa-beige.jpg'},
-           {name:'Vert',hex:'#5d6b4c',img:'abaya-tuhfa-detail1.jpg'}],
-   gallery:[]},
-  {id:8,name:'Veste Hiver Tuhfa',category:'Vestes',price:6200,size:'Standard',isNew:true,
-   desc:'Veste d’hiver croisée à col montant, ceinture à nouer. Disponible en 4 coloris.',
-   colors:[{name:'Noir',hex:'#1c1c1e',img:'veste-hiver-tuhfa-noir.jpg'},
-           {name:'Bleu',hex:'#2f4fa3',img:'veste-hiver-tuhfa-bleu.jpg'},
-           {name:'Marron',hex:'#9b6a2c',img:'veste-hiver-tuhfa-marron.jpg'},
-           {name:'Vert',hex:'#5b6847',img:'veste-hiver-tuhfa-vert.jpg'}],
-   gallery:[]},
-  {id:9,name:'Veston Tuhfa',category:'Vestes',price:4500,size:'Standard',isNew:false,
-   desc:'Veston en tapisserie à motifs fleuris, à porter sur une tenue unie.',
-   colors:[{name:'Motif fleuri',hex:'linear-gradient(135deg,#1c1c1e 45%,#b5484f 45%,#b5484f 60%,#4a6a4a 60%)',img:'veston-tuhfa-noir.jpg'}],
-   gallery:['veston-tuhfa-detail1.jpg','veston-tuhfa-detail2.jpg']},
-];
-const products=catalog.map(p=>{
-  const colors=p.colors.map(c=>({...c,img:IMG+c.img}));
-  const gallery=(p.gallery||[]).map(g=>IMG+g);
-  return {...p,colors,gallery,
-    images:[...new Set([...colors.map(c=>c.img),...gallery])],
-    swatches:colors.map(c=>c.hex),
-    colorNames:colors.map(c=>c.name)};
-});
-
 const shippingFees={
   1:{name:'Adrar',home:1400,stop:700},2:{name:'Chlef',home:750,stop:450},3:{name:'Laghouat',home:950,stop:450},
   4:{name:'Oum El Bouaghi',home:800,stop:450},5:{name:'Batna',home:800,stop:500},6:{name:'Béjaïa',home:800,stop:450},
@@ -685,55 +618,106 @@ let cart=[],formOpenedAt=0,delivery='home',selectedWilayaId=null,currentCat='all
 const topEl=document.getElementById('top');
 const cardColor={};
 const fmt=n=>n.toLocaleString('fr-FR').replace(/ /g,' ')+' DA';
-const CATS=[['Abayas','abaya-tuhfa-noir.jpg'],['Jupes','jupe-polka-dots-detail1.jpg'],['Pantalons','pantalon-tuhfa-beige.jpg'],['Robes','robe-tuhfa-noir.jpg'],['Tops','top-tuhfa-beige-detail2.jpg'],['Vestes','veste-hiver-tuhfa-marron.jpg']];
-const countOf=cat=>products.filter(p=>p.category===cat).length;
 const plural=(n,w)=>n+' '+w+(n>1?'s':'');
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const cssv=v=>String(v??'').replace(/[;"'<>{}\\]/g,'');
+const src=v=>esc(String(v??'').replace(/^javascript:/i,''));
+let products=[];
+const visible=()=>products.filter(p=>!p.hidden);
+const isOut=p=>p.soldOut||!p.colors.length||p.colors.every(c=>c.soldOut);
+const firstIn=p=>{const i=p.colors.findIndex(c=>!c.soldOut);return i<0?0:i};
+const cats=()=>[...new Set(visible().map(p=>p.category))];
+const byId=id=>products.find(p=>p.id===id);
+function normalize(p){
+  return {id:+p.id,name:String(p.name||'Sans nom'),category:String(p.category||'Autres'),price:+p.price||0,oldPrice:+p.oldPrice||0,
+    size:String(p.size||'Standard'),desc:String(p.desc||''),isNew:!!p.isNew,featured:!!p.featured,hidden:!!p.hidden,soldOut:!!p.soldOut,
+    featuredColor:+p.featuredColor||0,
+    colors:(p.colors||[]).filter(c=>c&&c.img).map(c=>({name:String(c.name||''),hex:String(c.hex||'#ccc'),img:String(c.img),soldOut:!!c.soldOut})),
+    gallery:(p.gallery||[]).map(String)};
+}
+const priceHTML=p=>(p.oldPrice>p.price?`<span class="old">${fmt(p.oldPrice)}</span>`:'')+fmt(p.price);
 
 // ── SHOP GRID ─────────────────────────────────────────
 function cardHTML(p){
-  const ci=cardColor[p.id]||0,c=p.colors[ci];
-  const alt=p.colors.length>1?p.colors[(ci+1)%p.colors.length].img:(p.gallery[0]||c.img);
+  const out=isOut(p),ci=cardColor[p.id]??firstIn(p),c=p.colors[ci];
+  const others=p.colors.filter((_,i)=>i!==ci);
+  const alt=others.length?others[0].img:(p.gallery[0]||c.img);
   const sws=p.colors.length>1
-    ?p.colors.map((cc,i)=>`<button class="sw${i===ci?' on':''}" style="background:${cc.hex};--c:${cc.hex}" title="${cc.name}" aria-label="${p.name}, ${cc.name}" onclick="setCardColor(${p.id},${i})"></button>`).join('')+`<span class="sw-label">${p.colors.length} coloris</span>`
-    :`<span class="sw-label" style="display:inline">${c.name}</span>`;
-  return `<article class="card" id="card-${p.id}">
+    ?p.colors.map((cc,i)=>`<button class="sw${i===ci?' on':''}${cc.soldOut?' x':''}" style="background:${cssv(cc.hex)};--c:${cssv(cc.hex)}" title="${esc(cc.name)}${cc.soldOut?' (épuisé)':''}" aria-label="${esc(p.name)}, ${esc(cc.name)}${cc.soldOut?', épuisé':''}" onclick="setCardColor(${p.id},${i})"></button>`).join('')+`<span class="sw-label">${p.colors.length} coloris</span>`
+    :`<span class="sw-label" style="display:inline">${esc(c.name)}</span>`;
+  const tags=(out?'<span class="tag out">Épuisé</span>':'')+(!out&&p.oldPrice>p.price?`<span class="tag promo">−${Math.round((1-p.price/p.oldPrice)*100)} %</span>`:'')+(p.isNew&&!out?'<span class="tag">Nouveau</span>':'');
+  const canAdd=!out&&!c.soldOut;
+  return `<article class="card${out?' out':''}" id="card-${p.id}">
     <div class="card-media">
-      <img src="${c.img}" alt="${p.name} ${c.name}" loading="lazy">
-      <img class="alt" src="${alt}" alt="" loading="lazy">
-      ${p.isNew?'<span class="tag">Nouveau</span>':''}
-      <button class="card-open" onclick="openModal(${p.id},${ci})" aria-label="Voir ${p.name}"></button>
-      <button class="quick" onclick="addToCart(null,${p.id},${ci})">Ajouter · ${c.name}</button>
+      <img src="${src(c.img)}" alt="${esc(p.name)} ${esc(c.name)}" loading="lazy">
+      <img class="alt" src="${src(alt)}" alt="" loading="lazy">
+      ${tags}
+      <button class="card-open" onclick="openModal(${p.id},${ci})" aria-label="Voir ${esc(p.name)}"></button>
+      ${canAdd?`<button class="quick" onclick="addToCart(null,${p.id},${ci})">Ajouter · ${esc(c.name)}</button>`:''}
     </div>
-    <div class="card-body"><h3 class="card-name"><button onclick="openModal(${p.id},${ci})">${p.name}</button></h3><span class="price">${fmt(p.price)}</span></div>
-    <div class="card-meta"><div class="sws"${p.colors.length>4?` data-more="+${p.colors.length-4}"`:''}>${sws}</div><button class="card-add" onclick="addToCart(null,${p.id},${ci})">Ajouter</button></div>
+    <div class="card-body"><h3 class="card-name"><button onclick="openModal(${p.id},${ci})">${esc(p.name)}</button></h3><span class="price">${priceHTML(p)}</span></div>
+    <div class="card-meta"><div class="sws"${p.colors.length>4?` data-more="+${p.colors.length-4}"`:''}>${sws}</div></div>
   </article>`;
 }
 function setCardColor(id,i){
   cardColor[id]=i;
   const el=document.getElementById('card-'+id);
-  if(el)el.outerHTML=cardHTML(products.find(p=>p.id===id));
+  if(el)el.outerHTML=cardHTML(byId(id));
 }
 function renderGrid(){
-  const list=currentCat==='all'?products:products.filter(p=>p.category===currentCat);
+  const v=visible(),list=currentCat==='all'?v:v.filter(p=>p.category===currentCat);
   document.getElementById('grid').innerHTML=list.length?list.map(cardHTML).join(''):'<p class="empty-grid">Aucune pièce dans cette catégorie pour le moment.</p>';
   const colors=list.reduce((s,p)=>s+p.colors.length,0);
   document.getElementById('shopCount').textContent=`${plural(list.length,'pièce')}, ${colors} coloris`;
 }
 function filter(cat){
+  if(cat!=='all'&&!cats().includes(cat))cat='all';
   currentCat=cat;
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.cat===cat);if(t.dataset.cat===cat)t.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})});
   renderGrid();
 }
 function filterAndScroll(cat){filter(cat);document.getElementById('shop').scrollIntoView({behavior:'smooth'})}
-
-document.getElementById('catRow').innerHTML=CATS.map(([cat,img])=>`<button class="cat" onclick="filterAndScroll('${cat}')"><img src="assets/products/${img}" alt="" loading="lazy"><span><b>${cat}</b><small>${plural(countOf(cat),'pièce')}</small></span></button>`).join('');
-document.getElementById('footCats').innerHTML=CATS.map(([cat])=>`<li><button onclick="filterAndScroll('${cat}')">${cat}</button></li>`).join('');
-renderGrid();
+function renderHero(){
+  const v=visible().filter(p=>!isOut(p));
+  let pick=v.filter(p=>p.featured);
+  for(const p of v){if(pick.length>=3)break;if(!pick.includes(p))pick.push(p)}
+  pick=pick.slice(0,3);
+  document.getElementById('trip').innerHTML=pick.map((p,k)=>{
+    let ci=p.featuredColor<p.colors.length&&!p.colors[p.featuredColor].soldOut?p.featuredColor:firstIn(p);
+    const c=p.colors[ci];
+    return `<figure onclick="openModal(${p.id},${ci})"><img src="${src(c.img)}" alt="${esc(p.name)} ${esc(c.name)}" ${k<2?'fetchpriority="high"':'loading="lazy"'}><figcaption><b>${esc(p.name)}</b><span>${fmt(p.price)}</span></figcaption></figure>`;
+  }).join('');
+}
+function renderCats(){
+  const cs=cats();
+  document.getElementById('filterBar').innerHTML=`<button class="tab${currentCat==='all'?' on':''}" data-cat="all" onclick="filter('all')">Tout</button>`+
+    cs.map(c=>`<button class="tab${currentCat===c?' on':''}" data-cat="${esc(c)}" onclick="filter(this.dataset.cat)">${esc(c)}</button>`).join('');
+  const row=document.getElementById('catRow');row.style.setProperty('--n',Math.max(cs.length,1));
+  row.innerHTML=cs.map(c=>{
+    const ps=visible().filter(p=>p.category===c),p=ps.find(x=>!isOut(x))||ps[0],img=p.colors[firstIn(p)].img;
+    return `<button class="cat" data-cat="${esc(c)}" onclick="filterAndScroll(this.dataset.cat)"><img src="${src(img)}" alt="" loading="lazy"><span><b>${esc(c)}</b><small>${plural(ps.length,'pièce')}</small></span></button>`;
+  }).join('');
+  document.getElementById('foot'+'Cats').innerHTML=cs.map(c=>`<li><button data-cat="${esc(c)}" onclick="filterAndScroll(this.dataset.cat)">${esc(c)}</button></li>`).join('');
+}
+function renderAll(){renderHero();renderCats();renderGrid()}
+async function loadProducts(){
+  try{
+    const r=await fetch('products.json?v='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();
+    products=(d.products||[]).map(normalize).filter(p=>p.colors.length);
+    renderAll();
+  }catch(e){
+    document.getElementById('grid').innerHTML='<p class="empty-grid">La collection n\'a pas pu être chargée. Vérifiez votre connexion et rechargez la page.</p>';
+    console.error('products.json',e);
+  }
+}
 
 // ── CART ──────────────────────────────────────────────
 function addToCart(e,id,ci=0){
   if(e&&e.stopPropagation)e.stopPropagation();
-  const p=products.find(x=>x.id===id),c=p.colors[ci]||p.colors[0];
+  const p=byId(id);if(!p)return;const c=p.colors[ci]||p.colors[0];
+  if(isOut(p)||c.soldOut){showToast(`${p.name} · ${c.name} est épuisé`);return}
   const key=p.id+'|'+c.name,ex=cart.find(x=>x.key===key);
   if(ex)ex.qty++;
   else cart.push({key,id:p.id,name:p.name,category:p.category,price:p.price,color:c.name,size:p.size,img:c.img,qty:1});
@@ -753,10 +737,10 @@ function updateCart(){
   const b=document.getElementById('cartBody');
   if(!cart.length){b.innerHTML='<div class="cart-empty"><p>Votre panier est vide.</p><button class="btn ghost" onclick="closeCart();document.getElementById(\'shop\').scrollIntoView({behavior:\'smooth\'})">Voir la collection</button></div>';return}
   b.innerHTML=cart.map(it=>`<div class="cart-item">
-    <div class="cart-img"><img src="${it.img}" alt="${it.name}"></div>
+    <div class="cart-img"><img src="${src(it.img)}" alt="${esc(it.name)}"></div>
     <div>
-      <div class="ci-name">${it.name}</div>
-      <div class="ci-meta">${it.color}, taille ${it.size.toLowerCase()}</div>
+      <div class="ci-name">${esc(it.name)}</div>
+      <div class="ci-meta">${esc(it.color)}, taille ${esc(it.size.toLowerCase())}</div>
       <div class="qty-row">
         <button class="qty-b" onclick="changeQty('${it.key}',-1)" aria-label="Retirer un">−</button>
         <span class="qty-val">${it.qty}</span>
@@ -774,12 +758,13 @@ updateCart();
 
 // ── PRODUCT ───────────────────────────────────────────
 let modalState={id:null,ci:0};
-function openModal(id,ci=0){
+function openModal(id,ci){const p=byId(id);if(!p)return;if(ci===undefined)ci=firstIn(p);
   modalState={id,ci};renderModal();
   document.getElementById('modalVeil').classList.add('open');
 }
 function renderModal(){
-  const p=products.find(x=>x.id===modalState.id),c=p.colors[modalState.ci];
+  const p=byId(modalState.id);if(!p)return;if(modalState.ci>=p.colors.length)modalState.ci=0;const c=p.colors[modalState.ci];
+  const out=isOut(p),cOut=out||c.soldOut;
   const imgs=[c.img,...p.gallery.filter(g=>g!==c.img)];
   const box=document.getElementById('modalBox');
   box.innerHTML=`
@@ -787,22 +772,24 @@ function renderModal(){
     <button class="x" onclick="closeModal()" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     <div class="modal-visual">
       <div class="modal-main">
-        <div class="m-track" id="mTrack">${imgs.map((t,i)=>`<img src="${t}" alt="${p.name} ${c.name}, photo ${i+1}" ${i?'loading="lazy"':''} draggable="false">`).join('')}</div>
+        <div class="m-track" id="mTrack">${imgs.map((t,i)=>`<img src="${src(t)}" alt="${esc(p.name)} ${esc(c.name)}, photo ${i+1}" ${i?'loading="lazy"':''} draggable="false">`).join('')}</div>
         ${imgs.length>1?`<div class="m-count" id="mCount">1 / ${imgs.length}</div><div class="m-dots" id="mDots">${imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}
       </div>
-      ${imgs.length>1?`<div class="modal-thumbs">${imgs.map((t,i)=>`<img src="${t}" alt="" class="${i?'':'active'}" onclick="goSlide(${i})">`).join('')}</div>`:''}
+      ${imgs.length>1?`<div class="modal-thumbs">${imgs.map((t,i)=>`<img src="${src(t)}" alt="" class="${i?'':'active'}" onclick="goSlide(${i})">`).join('')}</div>`:''}
     </div>
     <div class="modal-details">
-      <div class="modal-cat">${p.category}</div>
-      <h3 class="modal-name">${p.name}</h3>
-      <div class="modal-price">${fmt(p.price)}</div>
-      <p class="modal-desc">${p.desc}</p>
-      <div class="m-lbl">Couleur <span>${c.name}</span></div>
-      <div class="modal-colors">${p.colors.map((cc,i)=>`<button class="mcol${i===modalState.ci?' active':''}" style="background:${cc.hex}" title="${cc.name}" aria-label="${cc.name}" onclick="selectColor(${i})"></button>`).join('')}</div>
+      <div class="modal-cat">${esc(p.category)}</div>
+      <h3 class="modal-name">${esc(p.name)}</h3>
+      <div class="modal-price">${priceHTML(p)}</div>
+      <p class="modal-desc">${esc(p.desc)}</p>
+      <div class="m-lbl">Couleur <span>${esc(c.name)}${cOut?' · <b class="m-out">épuisé</b>':''}</span></div>
+      <div class="modal-colors">${p.colors.map((cc,i)=>`<button class="mcol${i===modalState.ci?' active':''}${cc.soldOut||out?' x':''}" style="background:${cssv(cc.hex)}" title="${esc(cc.name)}${cc.soldOut?' (épuisé)':''}" aria-label="${esc(cc.name)}${cc.soldOut?', épuisé':''}" onclick="selectColor(${i})"></button>`).join('')}</div>
       <div class="m-lbl">Taille</div>
-      <div class="m-size">${p.size}</div>
+      <div class="m-size">${esc(p.size)}</div>
       <div class="m-fine"><span>Paiement à la livraison</span><span>À domicile ou en Stop Desk, dans 56 wilayas</span></div>
-      <div class="m-buy"><button class="btn modal-add" onclick="addToCart(null,${p.id},modalState.ci);if(!isPhone())closeModal()">Ajouter au panier · ${fmt(p.price)}</button></div>
+      <div class="m-buy">${cOut
+        ?`<button class="btn modal-add" disabled>${out?'Épuisé':'Épuisé dans cette couleur'}</button>`
+        :`<button class="btn modal-add" onclick="addToCart(null,${p.id},modalState.ci);if(!isPhone())closeModal()">Ajouter au panier · ${fmt(p.price)}</button>`}</div>
     </div>`;
   const tr=document.getElementById('mTrack');
   tr.addEventListener('scroll',()=>{
@@ -877,6 +864,7 @@ addEventListener('scroll',()=>{
 // ── GLOBAL ────────────────────────────────────────────
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeCart();if(typeof closeCheckout==='function')closeCheckout()}});
 addEventListener('scroll',()=>topEl.classList.toggle('scrolled',scrollY>8),{passive:true});
+loadProducts();
 
 // ── SHIPPING ───────────────────────────────────────────
 function getShipFee(){
@@ -928,8 +916,8 @@ function openCheckout(){
     const prodTot=cart.reduce((s,x)=>s+x.price*x.qty,0);
     document.getElementById('coItems').innerHTML=cart.map(it=>`
       <div class="co-item">
-        <div class="co-item-emoji"><img src="${it.img}" alt="${it.name}"></div>
-        <div class="co-item-info"><div class="co-item-name">${it.name}</div><div class="co-item-meta">${it.color}, ${it.size.toLowerCase()} · ×${it.qty}</div></div>
+        <div class="co-item-emoji"><img src="${src(it.img)}" alt="${esc(it.name)}"></div>
+        <div class="co-item-info"><div class="co-item-name">${esc(it.name)}</div><div class="co-item-meta">${esc(it.color)}, ${esc(it.size.toLowerCase())} · ×${it.qty}</div></div>
         <div class="co-item-price">${(it.price*it.qty).toLocaleString('fr-FR')} DA</div>
       </div>`).join('');
     selectedWilayaId=null;
