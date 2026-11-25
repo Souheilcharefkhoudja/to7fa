@@ -153,25 +153,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1}
 .gimg img{width:100%;height:100%;object-fit:cover}
 .gimg button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;background:rgba(43,24,32,.65);color:#fff;display:grid;place-items:center}
 .gadd{aspect-ratio:3/4;border:1.5px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--damask);font-size:28px}
-.zs{display:flex;gap:8px;flex-wrap:wrap}
-.z{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:#fff;overflow:hidden}
-.z.out{background:#FCF3F5;border-color:var(--petal)}
-.z-t{min-height:44px;padding:0 6px 0 16px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px}
-.z.out .z-t b{text-decoration:line-through;color:var(--mute)}
-.z-t small{font-size:11px;font-weight:600;color:var(--damask)}
-.z-x{width:40px;height:44px;color:var(--mute);display:grid;place-items:center}
-.z-x:hover{color:var(--damask)}
-.zadd{display:flex;gap:8px}
-.zadd input{flex:1}
-.zadd .btn{min-height:48px;padding:0 18px}
-.presets{display:flex;gap:6px;flex-wrap:wrap}
-.preset{min-height:36px;padding:0 12px;border-radius:999px;background:var(--blush);font-size:13px;color:var(--ink)}
-.preset:hover{background:var(--petal)}
-.cphoto.none{display:grid;place-items:center;color:var(--damask);font-size:12px;font-weight:600;border:1.5px dashed var(--line);background:#fff}
-.add-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.qline label{font-size:13px;font-weight:600;flex:none;width:72px}
-.qline input{max-width:130px;min-height:44px;padding:10px 12px}
-.q0{font-size:12px;color:var(--damask);font-weight:600}
 .ed-foot{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--powder) 30%)}
 .ed-foot .wrap{display:flex;gap:10px}
 .ed-foot .btn{flex:1}
@@ -275,7 +256,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1}
 <input type="file" id="filePickMulti" accept="image/*" multiple hidden>
 
 <script>
-const OWNER='Souheilcharefkhoudja',REPO='to7fa',BRANCH='main',DATA='products.json',STOCK='stock.json',IMGDIR='assets/products/';
+const OWNER='Souheilcharefkhoudja',REPO='to7fa',BRANCH='main',DATA='products.json',IMGDIR='assets/products/';
 const API=`https://api.github.com/repos/${OWNER}/${REPO}`;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -304,23 +285,16 @@ async function login(t){
   if(repo.permissions&&repo.permissions.push===false){const e=new Error('nopush');e.status=403;throw e}
   await loadData();
 }
-async function readStock(){
-  try{const f=await gh(`/contents/${STOCK}?ref=${BRANCH}`);const d=JSON.parse(utf8FromB64(f.content));return d&&d.stock&&typeof d.stock==='object'?d.stock:{}}
-  catch(e){if(e.status===404)return {};throw e}
-}
-const skey=(p,c)=>p.id+'|'+c.name.trim();
-function attachStock(map){for(const p of products)for(const c of p.colors){const n=map[skey(p,c)];c.qty=typeof n==='number'?n:null}}
 async function loadData(){
-  const [f,st]=await Promise.all([gh(`/contents/${DATA}?ref=${BRANCH}`),readStock()]);
+  const f=await gh(`/contents/${DATA}?ref=${BRANCH}`);
   const d=JSON.parse(utf8FromB64(f.content));
-  products=(d.products||[]).map(fix);attachStock(st);baseline=clone(products);lastUpdated=d.updated||'';
+  products=(d.products||[]).map(fix);baseline=clone(products);lastUpdated=d.updated||'';
   pending.clear();
 }
 function fix(p){
   return {id:+p.id,name:p.name||'',category:p.category||'',price:+p.price||0,oldPrice:+p.oldPrice||0,size:p.size||'Standard',desc:p.desc||'',
     isNew:!!p.isNew,featured:!!p.featured,hidden:!!p.hidden,soldOut:!!p.soldOut,featuredColor:+p.featuredColor||0,
-    colors:(p.colors||[]).map(c=>({name:c.name||'',hex:c.hex||'#cccccc',img:c.img||'',soldOut:!!c.soldOut,qty:c.qty??null})),gallery:(p.gallery||[]).slice(),
-    sizes:(Array.isArray(p.sizes)&&p.sizes.length?p.sizes:[{name:p.size||'Standard'}]).map(z=>({name:String(z.name||'').trim(),soldOut:!!z.soldOut})).filter(z=>z.name)};
+    colors:(p.colors||[]).map(c=>({name:c.name||'',hex:c.hex||'#cccccc',img:c.img||'',soldOut:!!c.soldOut})),gallery:(p.gallery||[]).slice()};
 }
 
 async function publish(){
@@ -339,25 +313,15 @@ async function publish(){
           const b=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64FromBytes(new Uint8Array(await blob.arrayBuffer())),encoding:'base64'})});
           tree.push({path,mode:'100644',type:'blob',sha:b.sha});
         }
-        busy(true,'Publication…','Mise à jour du stock');
-        const remote=await readStock(),merged={};
-        const baseQty=new Map();for(const p of baseline)for(const c of p.colors)baseQty.set(skey(p,c),c.qty);
-        for(const p of products)for(const c of p.colors){
-          const k=skey(p,c),mine=c.qty,was=baseQty.has(k)?baseQty.get(k):undefined;
-          let v=(mine!==was)?mine:(typeof remote[k]==='number'?remote[k]:mine);
-          if(typeof v==='number'&&v>=0)merged[k]=Math.floor(v);
-        }
         busy(true,'Publication…','Mise à jour du catalogue');
         const updated=new Date().toISOString();
         const json=JSON.stringify({updated,products:products.map(clean)},null,1);
         const jb=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:json,encoding:'utf-8'})});
         tree.push({path:DATA,mode:'100644',type:'blob',sha:jb.sha});
-        const sb=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:JSON.stringify({updated,stock:merged},null,1),encoding:'utf-8'})});
-        tree.push({path:STOCK,mode:'100644',type:'blob',sha:sb.sha});
         const t=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:head.tree.sha,tree})});
         const c=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'Admin : '+summary,tree:t.sha,parents:[ref.object.sha]})});
         await gh(`/git/refs/heads/${BRANCH}`,{method:'PATCH',body:JSON.stringify({sha:c.sha,force:false})});
-        attachStock(merged);baseline=clone(products);pending.clear();lastUpdated=updated;
+        baseline=clone(products);pending.clear();lastUpdated=updated;
         busy(false);render();toast('Publié. Le site se met à jour dans environ 1 minute.','ok');
         return;
       }catch(e){if(attempt===0&&(e.status===409||e.status===422)){continue}throw e}
@@ -369,7 +333,7 @@ async function publish(){
   }
 }
 function clean(p){
-  const o={id:p.id,name:p.name.trim(),category:p.category.trim(),price:+p.price,oldPrice:+p.oldPrice||null,size:p.sizes.map(z=>z.name).join(' / ')||'Standard',sizes:p.sizes.map(z=>({name:z.name,soldOut:z.soldOut})),desc:p.desc.trim(),
+  const o={id:p.id,name:p.name.trim(),category:p.category.trim(),price:+p.price,oldPrice:+p.oldPrice||null,size:p.size.trim()||'Standard',desc:p.desc.trim(),
     isNew:p.isNew,featured:p.featured,hidden:p.hidden,soldOut:p.soldOut,colors:p.colors.map(c=>({name:c.name.trim(),hex:c.hex,img:c.img,soldOut:c.soldOut})),gallery:p.gallery};
   if(p.featuredColor)o.featuredColor=p.featuredColor;
   return o;
@@ -409,11 +373,8 @@ async function addImage(file,base,colorName){
 }
 
 // ── state helpers ─────────────────────────────────────
-const cOut=c=>c.soldOut||c.qty===0;
-const isOut=p=>p.soldOut||!p.colors.length||p.colors.every(cOut)||(p.sizes.length&&p.sizes.every(z=>z.soldOut));
-const COLORS={'noir':'#1c1c1e','blanc':'#f4f2ee','blanche':'#f4f2ee','écru':'#efe6d2','beige':'#d9c6a8','camel':'#b07a45','marron':'#5a3a24','chocolat':'#3e2519','gris':'#7a7a7c','gris clair':'#bdbdbf','bleu':'#2f4a7a','bleu marine':'#1f2a44','bleu ciel':'#9cc3e6','vert':'#4f6b45','kaki':'#6b6a45','vert olive':'#6b6b3a','aubergine':'#4a2b3d','bordeaux':'#6e1f30','rose':'#e6a9b6','rose poudré':'#ecc7cd','rouge':'#b3262e','moutarde':'#c99a2e','orange':'#d9772b','jaune':'#e7c64a','violet':'#6a4c93','lilas':'#bfa6d3','turquoise':'#3aa6a0','doré':'#c6a15b','argent':'#b8b8bc'};
-const SIZE_PRESETS=[['Taille unique',['Standard']],['S → XL',['S','M','L','XL']],['XS → XXL',['XS','S','M','L','XL','XXL']],['36 → 44',['36','38','40','42','44']],['1 → 4',['1','2','3','4']]];
-const partOut=p=>!isOut(p)&&(p.colors.some(cOut)||p.sizes.some(z=>z.soldOut));
+const isOut=p=>p.soldOut||!p.colors.length||p.colors.every(c=>c.soldOut);
+const partOut=p=>!isOut(p)&&p.colors.some(c=>c.soldOut);
 const changedIds=()=>{
   const b=new Map(baseline.map(p=>[p.id,JSON.stringify(p)]));
   const now=new Map(products.map(p=>[p.id,JSON.stringify(p)]));
@@ -448,22 +409,20 @@ function render(){
     return true;
   });
   $('list').innerHTML=list.length?list.map(p=>{
-    const i=products.indexOf(p),c=p.colors.find(x=>!cOut(x)&&x.img)||p.colors.find(x=>x.img)||{img:p.gallery[0]};
-    const nOut=p.colors.filter(cOut).length,zOut=p.sizes.filter(z=>z.soldOut).length;
-    const tracked=p.colors.filter(x=>x.qty!=null),totalQty=tracked.reduce((s,x)=>s+x.qty,0);
+    const i=products.indexOf(p),c=p.colors.find(x=>!x.soldOut)||p.colors[0];
+    const nOut=p.colors.filter(x=>x.soldOut).length;
     const b=[];
     if(chg.has(p.id))b.push('<span class="bdg chg">Non publié</span>');
     if(isOut(p))b.push('<span class="bdg out">Épuisé</span>');
-    else{if(nOut)b.push(`<span class="bdg part">${nOut} couleur${nOut>1?'s':''} épuisée${nOut>1?'s':''}</span>`);if(zOut)b.push(`<span class="bdg part">${zOut} taille${zOut>1?'s':''} épuisée${zOut>1?'s':''}</span>`)}
-    if(tracked.length&&!isOut(p))b.push(`<span class="bdg">${totalQty} en stock</span>`);
+    else if(nOut)b.push(`<span class="bdg part">${nOut} couleur${nOut>1?'s':''} épuisée${nOut>1?'s':''}</span>`);
     if(p.hidden)b.push('<span class="bdg hid">Masqué</span>');
     if(p.featured)b.push('<span class="bdg feat">Accueil</span>');
     if(p.isNew)b.push('<span class="bdg">Nouveau</span>');
     if(p.oldPrice>p.price)b.push('<span class="bdg part">Promo</span>');
     return `<div class="row${p.hidden||isOut(p)?' dim':''}">
       <button class="row-open" data-edit="${p.id}" aria-label="Modifier ${esc(p.name)}"></button>
-      <div class="row-img row-main">${c&&c.img?`<img src="${esc(imgUrl(c.img))}" alt="" loading="lazy">`:''}</div>
-      <div class="row-main"><div class="row-name">${esc(p.name)}</div><div class="row-sub">${esc(p.category)} · ${fmt(p.price)} · ${p.colors.length} coul. · ${p.sizes.length>1?esc(p.sizes[0].name+'–'+p.sizes[p.sizes.length-1].name):esc((p.sizes[0]||{}).name||'')}</div><div class="badges">${b.join('')}</div></div>
+      <div class="row-img row-main">${c?`<img src="${esc(imgUrl(c.img))}" alt="" loading="lazy">`:''}</div>
+      <div class="row-main"><div class="row-name">${esc(p.name)}</div><div class="row-sub">${esc(p.category)} · ${fmt(p.price)} · ${p.colors.length} coul.</div><div class="badges">${b.join('')}</div></div>
       <div class="row-side">
         <button class="mini-tg" role="switch" aria-checked="${!p.soldOut}" data-stock="${p.id}"><span>${p.soldOut?'Épuisé':'En stock'}</span><span class="sw"></span></button>
         <div class="move"><button data-up="${p.id}" ${i===0?'disabled':''} aria-label="Monter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button><button data-down="${p.id}" ${i===products.length-1?'disabled':''} aria-label="Descendre"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button></div>
@@ -501,7 +460,7 @@ $('logoutBtn').onclick=async()=>{if(dirtyCount()&&!await ask('Quitter ?','Les mo
 // ── editor ────────────────────────────────────────────
 function openEditor(id){
   draftIsNew=id===null;
-  draft=draftIsNew?{id:Math.max(0,...products.map(p=>p.id))+1,name:'',category:'',price:0,oldPrice:0,size:'Standard',desc:'',isNew:true,featured:false,hidden:false,soldOut:false,featuredColor:0,colors:[],gallery:[],sizes:[{name:'Standard',soldOut:false}]}:clone(products.find(p=>p.id===id));
+  draft=draftIsNew?{id:Math.max(0,...products.map(p=>p.id))+1,name:'',category:'',price:0,oldPrice:0,size:'Standard',desc:'',isNew:true,featured:false,hidden:false,soldOut:false,featuredColor:0,colors:[],gallery:[]}:clone(products.find(p=>p.id===id));
   $('edTitle').textContent=draftIsNew?'Nouvel article':'Modifier';
   renderEditor();$('sheet').classList.add('open');$('sheet').scrollTop=0;
   try{history.pushState({ed:1},'')}catch(e){}
@@ -526,30 +485,22 @@ function renderEditor(){
       <div class="field"><label for="fOld">Ancien prix</label><div class="unit"><input type="number" inputmode="numeric" id="fOld" min="0" step="50" value="${p.oldPrice||''}" placeholder="—" data-f="oldPrice"><span>DA</span></div></div>
     </div>
     <small style="color:var(--mute);font-size:13px;margin-top:-6px">Remplissez « Ancien prix » seulement pour une promo : il s'affiche barré.</small>
+    <div class="field"><label for="fSize">Taille</label><input type="text" id="fSize" value="${esc(p.size)}" placeholder="Standard" data-f="size"></div>
     <div class="field"><label for="fDesc">Description</label><textarea id="fDesc" placeholder="Matière, coupe, détails…" data-f="desc">${esc(p.desc)}</textarea></div>
   </div>
   <div class="sec">
-    <h2>Tailles</h2>
-    <p class="sec-sub">Touchez une taille pour la marquer épuisée. Avec une seule taille, la cliente n'a rien à choisir.</p>
-    <div class="zs">${p.sizes.map((z,i)=>`<span class="z${z.soldOut?' out':''}"><button class="z-t" data-zt="${i}" aria-pressed="${z.soldOut}" title="${z.soldOut?'Remettre en stock':'Marquer épuisée'}"><b>${esc(z.name)}</b>${z.soldOut?'<small>épuisée</small>':''}</button>${p.sizes.length>1?`<button class="z-x" data-zdel="${i}" aria-label="Retirer ${esc(z.name)}">✕</button>`:''}</span>`).join('')}</div>
-    <div class="zadd"><input type="text" id="zNew" placeholder="Ajouter une taille (ex. M, 38)" aria-label="Nouvelle taille" enterkeyhint="done"><button class="btn ghost" data-zadd="1">Ajouter</button></div>
-    <div class="presets"><span style="font-size:13px;color:var(--mute);align-self:center">Remplacer par :</span>${SIZE_PRESETS.map(([l],i)=>`<button class="preset" data-zpreset="${i}">${l}</button>`).join('')}</div>
-  </div>
-  <div class="sec">
     <h2>Couleurs et photos</h2>
-    <p class="sec-sub">Une photo par couleur, ou aucune : la couleur reprend alors la première photo. Indiquez la quantité pour que le site la décompte à chaque commande et affiche « Épuisé » à 0. Laissez vide pour ne pas compter.</p>
-    <datalist id="colorList">${Object.keys(COLORS).map(n=>`<option value="${n[0].toUpperCase()+n.slice(1)}">`).join('')}</datalist>
+    <p class="sec-sub">Une photo par couleur. Marquez une couleur épuisée sans supprimer l'article.</p>
     <div class="colors">${p.colors.map((c,i)=>`
-      <div class="crow${cOut(c)?' out':''}">
-        <button class="cphoto${c.img?'':' none'}" data-cphoto="${i}" aria-label="${c.img?'Changer la photo':'Ajouter une photo'}">${c.img?`<img src="${esc(imgUrl(c.img))}" alt=""><span>Changer</span>`:'+ Photo'}</button>
+      <div class="crow${c.soldOut?' out':''}">
+        <button class="cphoto" data-cphoto="${i}" aria-label="Changer la photo">${c.img?`<img src="${esc(imgUrl(c.img))}" alt="">`:''}<span>Changer</span></button>
         <div class="cfields">
           <div class="cline">
-            <input type="text" value="${esc(c.name)}" placeholder="Noir, Beige…" list="colorList" data-cname="${i}" aria-label="Nom de la couleur">
+            <input type="text" value="${esc(c.name)}" placeholder="Nom de la couleur" data-cname="${i}" aria-label="Nom de la couleur">
             <label class="hex" title="Teinte de la pastille"><i style="background:${esc(c.hex.startsWith('#')?c.hex:'#cccccc')}"></i><input type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c.hex)?c.hex:'#cccccc')}" data-chex="${i}" aria-label="Teinte"></label>
           </div>
-          <div class="cline qline"><label for="q${i}">Quantité</label><input type="number" id="q${i}" inputmode="numeric" min="0" step="1" value="${c.qty??''}" placeholder="Non comptée" data-cqty="${i}">${c.qty===0?'<b class="q0">Épuisée</b>':''}</div>
           <div class="cacts">
-            <button class="mini-tg" role="switch" aria-checked="${!c.soldOut}" data-cstock="${i}"><span class="sw"></span><span>${c.soldOut?'Épuisée (manuel)':'En vente'}</span></button>
+            <button class="mini-tg" role="switch" aria-checked="${!c.soldOut}" data-cstock="${i}"><span class="sw"></span><span>${c.soldOut?'Épuisée':'En stock'}</span></button>
             <span class="mv">
               ${i>0?`<button class="linkbtn mute" data-cup="${i}">Monter</button>`:''}
               <button class="linkbtn" data-cdel="${i}">Retirer</button>
@@ -557,7 +508,7 @@ function renderEditor(){
           </div>
         </div>
       </div>`).join('')}
-      <div class="add-row"><button class="add-tile" data-cadd="1">+ Couleur avec photo</button><button class="add-tile" data-cbare="1">+ Couleur sans photo</button></div>
+      <button class="add-tile" data-cadd="1">+ Ajouter une couleur (photo)</button>
     </div>
   </div>
   <div class="sec">
@@ -581,38 +532,12 @@ function edErr(msg){const e=$('edErr');if(!e)return;e.textContent=msg;e.hidden=!
 $('ed').addEventListener('input',e=>{
   const t=e.target;if(!draft)return;
   if(t.dataset.f){const k=t.dataset.f;draft[k]=(k==='price'||k==='oldPrice')?(+t.value||0):t.value}
-  else if(t.dataset.cname!==undefined){
-    const c=draft.colors[+t.dataset.cname];c.name=t.value;
-    const hx=COLORS[t.value.trim().toLowerCase()];
-    if(hx){c.hex=hx;const row=t.closest('.cline');row.querySelector('.hex i').style.background=hx;row.querySelector('[data-chex]').value=hx}
-  }
-  else if(t.dataset.cqty!==undefined){
-    const c=draft.colors[+t.dataset.cqty],v=t.value.trim();
-    c.qty=v===''?null:Math.max(0,Math.floor(+v)||0);
-    const row=t.closest('.crow');row.classList.toggle('out',cOut(c));
-    let tag=t.parentElement.querySelector('.q0');if(c.qty===0&&!tag){tag=document.createElement('b');tag.className='q0';tag.textContent='Épuisée';t.after(tag)}else if(c.qty!==0&&tag)tag.remove();
-  }
+  else if(t.dataset.cname!==undefined)draft.colors[+t.dataset.cname].name=t.value;
   else if(t.dataset.chex!==undefined){draft.colors[+t.dataset.chex].hex=t.value;t.previousElementSibling.style.background=t.value}
 });
-function addSize(){
-  const inp=$('zNew');if(!inp)return;const v=inp.value.trim();if(!v)return;
-  if(draft.sizes.some(z=>z.name.toLowerCase()===v.toLowerCase())){toast('Cette taille existe déjà.');return}
-  if(draft.sizes.length===1&&/^(standard|taille unique)$/i.test(draft.sizes[0].name))draft.sizes=[];
-  draft.sizes.push({name:v,soldOut:false});renderEditor();setTimeout(()=>{const n=$('zNew');if(n)n.focus()},0);
-}
-$('ed').addEventListener('keydown',e=>{if(e.target.id==='zNew'&&e.key==='Enter'){e.preventDefault();addSize()}});
 $('ed').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t||!draft)return;
   const p=draft;
-  if(t.dataset.zt!==undefined){const z=p.sizes[+t.dataset.zt];z.soldOut=!z.soldOut;renderEditor();return}
-  if(t.dataset.zdel!==undefined){p.sizes.splice(+t.dataset.zdel,1);renderEditor();return}
-  if(t.dataset.zadd){addSize();return}
-  if(t.dataset.zpreset!==undefined){
-    const [label,list]=SIZE_PRESETS[+t.dataset.zpreset];
-    if(p.sizes.length>1&&!await ask('Remplacer les tailles ?',`Les tailles actuelles seront remplacées par : ${list.join(', ')}.`,'Remplacer'))return;
-    p.sizes=list.map(n=>({name:n,soldOut:false}));renderEditor();return;
-  }
-  if(t.dataset.cbare){p.colors.push({name:'',hex:'#cccccc',img:'',soldOut:false,qty:null});renderEditor();const ins=$('ed').querySelectorAll('[data-cname]');ins[ins.length-1].focus();return}
   if(t.dataset.tg){
     const k=t.dataset.tg,v=t.getAttribute('aria-checked')!=='true';t.setAttribute('aria-checked',v);
     if(k==='instock')p.soldOut=!v;else if(k==='visible')p.hidden=!v;else p[k]=v;
@@ -626,7 +551,7 @@ $('ed').addEventListener('click',async e=>{
   }else if(t.dataset.cadd){
     const files=await pickFiles(true);if(!files.length)return;
     busy(true,'Préparation des photos…','');
-    try{for(const f of files){const {path,hex}=await addImage(f,p.name||'article','couleur');p.colors.push({name:'',hex,img:path,soldOut:false,qty:null})}}
+    try{for(const f of files){const {path,hex}=await addImage(f,p.name||'article','couleur');p.colors.push({name:'',hex,img:path,soldOut:false})}}
     catch(err){toast(err.message)}
     busy(false);renderEditor();
     const inputs=$('ed').querySelectorAll('[data-cname]');const last=inputs[inputs.length-files.length];if(last)last.focus();
@@ -650,16 +575,13 @@ $('ed').addEventListener('click',async e=>{
 });
 $('edSave').onclick=()=>{
   const p=draft;if(!p)return;
-  p.name=p.name.trim();p.category=p.category.trim();
+  p.name=p.name.trim();p.category=p.category.trim();p.size=(p.size||'').trim()||'Standard';
   p.colors.forEach(c=>c.name=c.name.trim());
   if(!p.name)return edErr('Donnez un nom à l’article.');
   if(!p.category)return edErr('Choisissez une catégorie.');
   if(!(p.price>0))return edErr('Indiquez un prix.');
   if(p.oldPrice&&p.oldPrice<=p.price)return edErr('L’ancien prix doit être plus élevé que le prix, ou laissez-le vide.');
-  if(!p.colors.length)return edErr('Ajoutez au moins une couleur.');
-  if(!p.colors.some(c=>c.img)&&!p.gallery.length)return edErr('Ajoutez au moins une photo (sur une couleur ou dans « Photos en plus »).');
-  p.sizes=p.sizes.map(z=>({...z,name:z.name.trim()})).filter(z=>z.name);
-  if(!p.sizes.length)return edErr('Ajoutez au moins une taille, par exemple « Standard ».');
+  if(!p.colors.length)return edErr('Ajoutez au moins une couleur avec sa photo.');
   if(p.colors.some(c=>!c.name))return edErr('Donnez un nom à chaque couleur.');
   const names=p.colors.map(c=>c.name.toLowerCase());if(new Set(names).size!==names.length)return edErr('Deux couleurs ont le même nom.');
   if(draftIsNew)products.unshift(p);else products[products.findIndex(x=>x.id===p.id)]=p;
