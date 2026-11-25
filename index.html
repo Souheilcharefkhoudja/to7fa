@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>تحفة — Tuhfa</title>
 <meta name="description" content="Tuhfa — abayas, jupes, pantalons et vestes. Paiement à la livraison, livraison dans 56 wilayas.">
 <meta name="theme-color" content="#F7E4E8">
@@ -27,13 +27,15 @@
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{background:var(--powder);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 img{display:block;max-width:100%}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a,[role=button]{-webkit-tap-highlight-color:transparent}
+body.locked{overflow:hidden}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--damask);outline-offset:3px}
 .wrap{max-width:var(--max);margin:0 auto;padding-inline:var(--pad)}
 
 /* header */
-.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--powder) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+.top{position:sticky;top:0;z-index:50;transition:transform .35s var(--ease),border-color .3s;padding-top:env(safe-area-inset-top);background:color-mix(in srgb,var(--powder) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
 .top.scrolled{border-bottom-color:var(--line)}
 .top-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:68px}
 .nav{display:flex;gap:28px;font-size:14px}
@@ -181,7 +183,14 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
 .modal-veil.open .modal-box{transform:none}
 .modal-visual{background:var(--petal);display:flex;flex-direction:column}
 .modal-main{position:relative;aspect-ratio:3/4}
-.modal-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.m-track{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.m-track::-webkit-scrollbar{display:none}
+.m-track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.m-count{position:absolute;right:12px;bottom:12px;background:rgba(43,24,32,.6);color:var(--paper);font-size:12px;padding:4px 10px;border-radius:999px;pointer-events:none}
+.m-dots{position:absolute;left:0;right:0;bottom:14px;display:none;justify-content:center;gap:6px;pointer-events:none}
+.m-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,248,249,.55);transition:background .2s,width .2s}
+.m-dots i.on{background:var(--paper);width:16px;border-radius:3px}
+.grab{display:none}
 .modal-thumbs{display:flex;gap:8px;padding:10px;overflow-x:auto;background:var(--paper)}
 .modal-thumbs img{width:56px;height:74px;object-fit:cover;cursor:pointer;opacity:.55;transition:opacity .2s;outline:1px solid transparent;outline-offset:2px}
 .modal-thumbs img.active,.modal-thumbs img:hover{opacity:1}
@@ -199,7 +208,8 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
 .mcol:hover::after{box-shadow:0 0 0 1px var(--line)}
 .mcol.active::after{box-shadow:0 0 0 1.5px var(--ink)}
 .m-size{display:inline-block;border:1px solid var(--ink);border-radius:999px;padding:8px 18px;font-size:14px;align-self:flex-start}
-.modal-add{margin-top:auto;width:100%}
+.m-buy{margin-top:auto}
+.modal-add{width:100%}
 .m-fine{font-size:13px;color:var(--mute);display:grid;gap:6px;border-top:1px solid var(--line);padding-top:16px}
 
 /* checkout */
@@ -272,8 +282,6 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
   .atelier-img{aspect-ratio:4/5}
   .modal-veil,.co-veil{padding:0;place-items:end stretch}
   .modal-box,.co-box{grid-template-columns:1fr;max-height:94vh;border-radius:18px 18px 0 0}
-  .modal-main{aspect-ratio:4/5}
-  .modal-details{padding:24px 20px 28px}
   .co-row2{grid-template-columns:1fr}
   .trip figcaption{flex-direction:column;gap:0;padding:36px 12px 10px;font-size:12px}
   .trip figcaption b{font-size:15px}
@@ -281,9 +289,82 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
   .sw-label{display:none}
 }
 @media(max-width:420px){
-  .card-body{flex-direction:column;gap:2px}
-  .tab{padding:8px 13px}
 }
+/* toast + bottom cart bar (phones) */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--paper);font-size:14px;padding:12px 14px 12px 18px;border-radius:999px;display:flex;align-items:center;gap:14px;z-index:130;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease);white-space:nowrap;max-width:calc(100vw - 24px)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:var(--petal);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.cartbar{display:none}
+@media(max-width:760px){
+  body{padding-bottom:calc(env(safe-area-inset-bottom))}
+  body.has-cart{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .top.hide{transform:translateY(-100%)}
+  .masthead{font-size:clamp(150px,44vw,240px);margin-bottom:calc(clamp(150px,44vw,240px) * -.34)}
+  .lede{font-size:22px}
+  /* tabs: one swipeable row */
+  .shop-head{gap:16px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);width:calc(100% + var(--pad) * 2);scroll-snap-type:x proximity}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;min-height:44px;padding:10px 18px;background:var(--blush);scroll-snap-align:start}
+  .tab.on{background:var(--ink)}
+  /* cards */
+  .grid{gap:28px 12px}
+  .card-body{flex-direction:column;gap:2px;padding-top:12px}
+  .card-name{font-size:17px}
+  .price{font-size:16px;color:var(--mute)}
+  .sws{gap:4px}
+  .sw{width:28px;height:28px;box-shadow:none;background:transparent!important;display:grid;place-items:center}
+  .sw::before{content:'';width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(43,24,32,.18)}
+  .sw::after{inset:2px}
+  .sw:nth-child(n+5){display:none}
+  .sws::after{content:attr(data-more);font-size:12px;color:var(--mute);margin-left:2px}
+  .card-meta{margin-top:4px}
+  /* cart bar */
+  .cartbar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:80;background:var(--damask);color:var(--paper);border-radius:999px;min-height:56px;padding:0 8px 0 22px;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px rgba(126,29,59,.35);transform:translateY(140%);transition:transform .45s var(--ease)}
+  body.has-cart .cartbar{transform:none}
+  body.locked .cartbar{transform:translateY(140%)}
+  .cartbar b{font-weight:600;font-size:15px}
+  .cartbar span{background:var(--powder);color:var(--damask);border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px}
+  /* sheets */
+  .grab{display:block;position:sticky;top:0;z-index:4;height:22px;margin-bottom:-22px;pointer-events:none}
+  .grab::before{content:'';position:absolute;left:50%;top:8px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(255,248,249,.85);box-shadow:0 0 0 1px rgba(43,24,32,.12)}
+  .co-box .grab::before{background:var(--line)}
+  .modal-box,.co-box{max-height:calc(100dvh - 32px - env(safe-area-inset-top));overscroll-behavior:contain}
+  .modal-box.dragging,.co-box.dragging{transition:none}
+  .x{top:10px;right:10px;background:rgba(255,248,249,.9)}
+  .modal-thumbs{display:none}
+  .m-count{display:none}
+  .m-dots{display:flex}
+  .modal-main{aspect-ratio:auto;height:min(125vw,58dvh)}
+  .modal-details{gap:14px;padding:20px 20px 0}
+  .modal-name{font-size:30px}
+  .modal-price{font-size:22px}
+  .mcol{width:38px;height:38px}
+  .m-buy{position:sticky;bottom:0;z-index:3;margin:8px -20px 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 22%)}
+  .m-fine{padding-bottom:8px}
+  /* cart drawer */
+  .cart-panel{width:100vw;padding-top:env(safe-area-inset-top)}
+  .cart-head{padding:18px 20px}
+  .cart-body{padding:4px 20px}
+  .cart-item{grid-template-columns:72px minmax(0,1fr) auto;gap:12px}
+  .cart-img{width:72px}
+  .qty-b{width:44px;height:44px}
+  .cart-foot{padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
+  /* checkout */
+  .co-summary{padding:22px 20px 14px;gap:0}
+  .co-sum-title{font-size:22px;margin-bottom:6px}
+  .co-summary #coItems,.co-summary .co-div,.co-summary .co-fee-row{display:none}
+  .co-summary.expanded #coItems,.co-summary.expanded .co-div,.co-summary.expanded .co-fee-row{display:block}
+  .co-summary.expanded .co-fee-row{display:flex}
+  .co-total-row{font-size:20px;margin:0}
+  .co-sum-toggle{display:inline-block!important}
+  .co-form-wrap{padding:20px 20px 0;gap:14px}
+  .co-form-title{font-size:24px}
+  .co-submit{position:sticky;bottom:0;z-index:3;border-radius:0;margin:6px -20px 0;width:calc(100% + 40px);min-height:60px;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -10px 20px rgba(255,248,249,.9)}
+  .d-opt{padding:12px}
+  .co-success{padding:40px 20px calc(32px + env(safe-area-inset-bottom))}
+}
+.co-sum-toggle{display:none;font-size:13px;color:var(--damask);text-decoration:underline;text-underline-offset:3px;text-align:left;min-height:36px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -374,6 +455,9 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
   </div>
 </footer>
 
+<button class="cartbar" id="cartBar" onclick="openCart()"><b id="cartBarTxt">Panier</b><span>Commander</span></button>
+<div class="toast" id="toast" role="status"><span id="toastTxt"></span><button onclick="hideToast();openCart()">Voir</button></div>
+
 <!-- CART -->
 <div class="veil" id="cartVeil" onclick="closeCart()"></div>
 <aside class="cart-panel" id="cartPanel" aria-label="Panier">
@@ -392,6 +476,7 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
 <!-- CHECKOUT -->
 <div class="co-veil" id="coVeil">
   <div class="co-box" id="coBox" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+    <div class="grab"></div>
     <button class="x" onclick="closeCheckout()" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     <div class="co-summary">
       <div class="co-sum-title">Votre commande</div>
@@ -399,6 +484,7 @@ h2.h{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);lin
       <div class="co-div"></div>
       <div class="co-fee-row"><span>Livraison</span><span class="co-fee-val" id="coShipFee">— DA</span></div>
       <div class="co-total-row"><span>Total</span><span id="coTotal">0 DA</span></div>
+      <button class="co-sum-toggle" onclick="this.closest('.co-summary').classList.toggle('expanded');this.textContent=this.closest('.co-summary').classList.contains('expanded')?'Masquer les articles':'Voir les articles'">Voir les articles</button>
     </div>
     <div class="co-form-wrap" id="coFormWrap">
       <div class="co-form-title">Livraison</div>
@@ -596,6 +682,7 @@ const communesData={
 
 // ── STATE ─────────────────────────────────────────────
 let cart=[],formOpenedAt=0,delivery='home',selectedWilayaId=null,currentCat='all';
+const topEl=document.getElementById('top');
 const cardColor={};
 const fmt=n=>n.toLocaleString('fr-FR').replace(/ /g,' ')+' DA';
 const CATS=[['Abayas','abaya-tuhfa-noir.jpg'],['Jupes','jupe-polka-dots-detail1.jpg'],['Pantalons','pantalon-tuhfa-beige.jpg'],['Robes','robe-tuhfa-noir.jpg'],['Tops','top-tuhfa-beige-detail2.jpg'],['Vestes','veste-hiver-tuhfa-marron.jpg']];
@@ -607,7 +694,7 @@ function cardHTML(p){
   const ci=cardColor[p.id]||0,c=p.colors[ci];
   const alt=p.colors.length>1?p.colors[(ci+1)%p.colors.length].img:(p.gallery[0]||c.img);
   const sws=p.colors.length>1
-    ?p.colors.map((cc,i)=>`<button class="sw${i===ci?' on':''}" style="background:${cc.hex}" title="${cc.name}" aria-label="${p.name}, ${cc.name}" onclick="setCardColor(${p.id},${i})"></button>`).join('')+`<span class="sw-label">${p.colors.length} coloris</span>`
+    ?p.colors.map((cc,i)=>`<button class="sw${i===ci?' on':''}" style="background:${cc.hex};--c:${cc.hex}" title="${cc.name}" aria-label="${p.name}, ${cc.name}" onclick="setCardColor(${p.id},${i})"></button>`).join('')+`<span class="sw-label">${p.colors.length} coloris</span>`
     :`<span class="sw-label" style="display:inline">${c.name}</span>`;
   return `<article class="card" id="card-${p.id}">
     <div class="card-media">
@@ -618,7 +705,7 @@ function cardHTML(p){
       <button class="quick" onclick="addToCart(null,${p.id},${ci})">Ajouter · ${c.name}</button>
     </div>
     <div class="card-body"><h3 class="card-name"><button onclick="openModal(${p.id},${ci})">${p.name}</button></h3><span class="price">${fmt(p.price)}</span></div>
-    <div class="card-meta"><div class="sws">${sws}</div><button class="card-add" onclick="addToCart(null,${p.id},${ci})">Ajouter</button></div>
+    <div class="card-meta"><div class="sws"${p.colors.length>4?` data-more="+${p.colors.length-4}"`:''}>${sws}</div><button class="card-add" onclick="addToCart(null,${p.id},${ci})">Ajouter</button></div>
   </article>`;
 }
 function setCardColor(id,i){
@@ -634,7 +721,7 @@ function renderGrid(){
 }
 function filter(cat){
   currentCat=cat;
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.cat===cat));
+  document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.cat===cat);if(t.dataset.cat===cat)t.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})});
   renderGrid();
 }
 function filterAndScroll(cat){filter(cat);document.getElementById('shop').scrollIntoView({behavior:'smooth'})}
@@ -650,7 +737,8 @@ function addToCart(e,id,ci=0){
   const key=p.id+'|'+c.name,ex=cart.find(x=>x.key===key);
   if(ex)ex.qty++;
   else cart.push({key,id:p.id,name:p.name,category:p.category,price:p.price,color:c.name,size:p.size,img:c.img,qty:1});
-  updateCart();openCart();
+  updateCart();
+  if(isPhone()){closeModal();showToast(`${p.name} · ${c.name} ajouté`)}else openCart();
   const n=document.getElementById('cartCount');n.classList.add('bump');setTimeout(()=>n.classList.remove('bump'),300);
 }
 function removeFromCart(key){cart=cart.filter(x=>x.key!==key);updateCart()}
@@ -660,6 +748,8 @@ function updateCart(){
   document.getElementById('cartCount').textContent=cnt;
   document.getElementById('cartTotal').textContent=fmt(tot);
   document.getElementById('cartFoot').style.display=cart.length?'':'none';
+  document.body.classList.toggle('has-cart',cart.length>0);
+  document.getElementById('cartBarTxt').textContent=cart.length?`${plural(cnt,'article')} · ${fmt(tot)}`:'Panier';
   const b=document.getElementById('cartBody');
   if(!cart.length){b.innerHTML='<div class="cart-empty"><p>Votre panier est vide.</p><button class="btn ghost" onclick="closeCart();document.getElementById(\'shop\').scrollIntoView({behavior:\'smooth\'})">Voir la collection</button></div>';return}
   b.innerHTML=cart.map(it=>`<div class="cart-item">
@@ -690,12 +780,17 @@ function openModal(id,ci=0){
 }
 function renderModal(){
   const p=products.find(x=>x.id===modalState.id),c=p.colors[modalState.ci];
-  const thumbs=[c.img,...p.gallery.filter(g=>g!==c.img)];
-  document.getElementById('modalBox').innerHTML=`
+  const imgs=[c.img,...p.gallery.filter(g=>g!==c.img)];
+  const box=document.getElementById('modalBox');
+  box.innerHTML=`
+    <div class="grab"></div>
     <button class="x" onclick="closeModal()" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     <div class="modal-visual">
-      <div class="modal-main"><img id="modalMainImg" src="${c.img}" alt="${p.name} ${c.name}"></div>
-      ${thumbs.length>1?`<div class="modal-thumbs">${thumbs.map((t,i)=>`<img src="${t}" alt="" class="${i===0?'active':''}" onclick="setModalImg(this)">`).join('')}</div>`:''}
+      <div class="modal-main">
+        <div class="m-track" id="mTrack">${imgs.map((t,i)=>`<img src="${t}" alt="${p.name} ${c.name}, photo ${i+1}" ${i?'loading="lazy"':''} draggable="false">`).join('')}</div>
+        ${imgs.length>1?`<div class="m-count" id="mCount">1 / ${imgs.length}</div><div class="m-dots" id="mDots">${imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}
+      </div>
+      ${imgs.length>1?`<div class="modal-thumbs">${imgs.map((t,i)=>`<img src="${t}" alt="" class="${i?'':'active'}" onclick="goSlide(${i})">`).join('')}</div>`:''}
     </div>
     <div class="modal-details">
       <div class="modal-cat">${p.category}</div>
@@ -706,21 +801,81 @@ function renderModal(){
       <div class="modal-colors">${p.colors.map((cc,i)=>`<button class="mcol${i===modalState.ci?' active':''}" style="background:${cc.hex}" title="${cc.name}" aria-label="${cc.name}" onclick="selectColor(${i})"></button>`).join('')}</div>
       <div class="m-lbl">Taille</div>
       <div class="m-size">${p.size}</div>
-      <button class="btn modal-add" onclick="addToCart(null,${p.id},modalState.ci);closeModal()">Ajouter au panier · ${fmt(p.price)}</button>
       <div class="m-fine"><span>Paiement à la livraison</span><span>À domicile ou en Stop Desk, dans 56 wilayas</span></div>
+      <div class="m-buy"><button class="btn modal-add" onclick="addToCart(null,${p.id},modalState.ci);if(!isPhone())closeModal()">Ajouter au panier · ${fmt(p.price)}</button></div>
     </div>`;
+  const tr=document.getElementById('mTrack');
+  tr.addEventListener('scroll',()=>{
+    const i=Math.round(tr.scrollLeft/tr.clientWidth);
+    const cnt=document.getElementById('mCount');if(cnt)cnt.textContent=`${i+1} / ${imgs.length}`;
+    document.querySelectorAll('#mDots i').forEach((d,k)=>d.classList.toggle('on',k===i));
+    document.querySelectorAll('.modal-thumbs img').forEach((t,k)=>t.classList.toggle('active',k===i));
+  },{passive:true});
 }
-function selectColor(i){modalState.ci=i;renderModal()}
-function setModalImg(el){
-  document.getElementById('modalMainImg').src=el.src;
-  document.querySelectorAll('.modal-thumbs img').forEach(t=>t.classList.toggle('active',t===el));
-}
+function goSlide(i){const tr=document.getElementById('mTrack');tr.scrollTo({left:i*tr.clientWidth,behavior:'smooth'})}
+function selectColor(i){const st=document.getElementById('modalBox').scrollTop;modalState.ci=i;renderModal();document.getElementById('modalBox').scrollTop=st}
 function closeModal(){document.getElementById('modalVeil').classList.remove('open')}
 document.getElementById('modalVeil').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
 
+// ── PHONE ─────────────────────────────────────────────
+function isPhone(){return matchMedia('(max-width:760px)').matches}
+let toastT;
+function showToast(msg){
+  document.getElementById('toastTxt').textContent=msg;
+  const t=document.getElementById('toast');t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(hideToast,2600);
+}
+function hideToast(){document.getElementById('toast').classList.remove('show')}
+
+// lock page scroll while a sheet is open + phone back button closes it
+const OVERLAYS=[['cartPanel',()=>closeCart()],['modalVeil',()=>closeModal()],['coVeil',()=>closeCheckout()]];
+let histPushed=false,closingFromPop=false,backT;
+const anyOpen=()=>OVERLAYS.some(([id])=>document.getElementById(id).classList.contains('open'));
+function syncOverlays(){
+  const open=anyOpen();
+  document.body.classList.toggle('locked',open);
+  if(open){clearTimeout(backT);if(!histPushed){try{history.pushState({sheet:1},'');histPushed=true}catch(e){}}}
+  else{clearTimeout(backT);backT=setTimeout(()=>{if(!anyOpen()&&histPushed&&!closingFromPop){histPushed=false;try{history.back()}catch(e){}}closingFromPop=false},450)}
+}
+const ovObs=new MutationObserver(syncOverlays);
+OVERLAYS.forEach(([id])=>ovObs.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']}));
+addEventListener('popstate',()=>{
+  if(!anyOpen())return;
+  closingFromPop=true;histPushed=false;
+  OVERLAYS.forEach(([id,close])=>{if(document.getElementById(id).classList.contains('open'))close()});
+});
+
+// drag a sheet down to close it (phones)
+function sheetDrag(boxId,close){
+  const box=document.getElementById(boxId);let y0=null,x0=0,dy=0,active=false;
+  box.addEventListener('touchstart',e=>{if(!isPhone()||box.scrollTop>0){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;active=false},{passive:true});
+  box.addEventListener('touchmove',e=>{
+    if(y0===null)return;
+    const d=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);
+    if(!active){if(d>8&&d>dx){active=true;box.classList.add('dragging')}else if(dx>8||d<0){y0=null;return}}
+    if(active){dy=Math.max(0,d);box.style.transform=`translateY(${dy}px)`;e.preventDefault()}
+  },{passive:false});
+  box.addEventListener('touchend',()=>{
+    if(!active){y0=null;return}
+    box.classList.remove('dragging');box.style.transition='transform .3s var(--ease)';
+    if(dy>110){box.style.transform='translateY(100%)';setTimeout(()=>{close();box.style.transform='';box.style.transition=''},240)}
+    else{box.style.transform='';setTimeout(()=>box.style.transition='',300)}
+    y0=null;active=false;
+  });
+}
+sheetDrag('modalBox',closeModal);
+sheetDrag('coBox',()=>closeCheckout());
+
+// hide header while scrolling down on phones
+let lastY=scrollY;
+addEventListener('scroll',()=>{
+  const y=scrollY;
+  topEl.classList.toggle('hide',isPhone()&&y>lastY&&y>240);
+  lastY=y;
+},{passive:true});
+
 // ── GLOBAL ────────────────────────────────────────────
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeCart();if(typeof closeCheckout==='function')closeCheckout()}});
-const topEl=document.getElementById('top');
 addEventListener('scroll',()=>topEl.classList.toggle('scrolled',scrollY>8),{passive:true});
 
 // ── SHIPPING ───────────────────────────────────────────
