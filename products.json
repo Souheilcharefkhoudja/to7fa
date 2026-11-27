@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-26T21:43:05.835Z",
+ "updated": "2026-11-27T22:56:33.232Z",
  "products": [
   {
    "id": 1,
@@ -145,7 +145,7 @@
    "size": "Standard",
    "desc": "Pantalon large à plis, taille haute. Disponible en 6 coloris.",
    "isNew": false,
-   "featured": false,
+   "featured": true,
    "hidden": false,
    "soldOut": false,
    "colors": [
@@ -229,7 +229,7 @@
    "size": "Standard",
    "desc": "Abaya ample boutonnée sur toute la longueur, tissu fluide. Disponible en 4 coloris.",
    "isNew": false,
-   "featured": true,
+   "featured": false,
    "hidden": false,
    "soldOut": false,
    "colors": [
