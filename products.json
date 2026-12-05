@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T11:52:26.743Z",
+ "updated": "2026-12-05T11:53:21.306Z",
  "products": [
   {
    "id": 1,
@@ -43,7 +43,7 @@
      "name": "Blanc",
      "hex": "#f4f2ee",
      "img": "assets/products/t-shirt-tuhfa-blanc.jpg",
-     "soldOut": false
+     "soldOut": true
     },
     {
      "name": "Noir",
