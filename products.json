@@ -1,6 +1,31 @@
 {
- "updated": "2026-12-05T11:53:21.306Z",
+ "updated": "2026-12-05T18:46:37.327Z",
  "products": [
+  {
+   "id": 10,
+   "name": "tuhfa grey jacket",
+   "category": "Vestes",
+   "price": 5500,
+   "oldPrice": 6200,
+   "size": "Standard",
+   "desc": "cachmir",
+   "isNew": true,
+   "featured": false,
+   "hidden": false,
+   "soldOut": false,
+   "colors": [
+    {
+     "name": "gris souris",
+     "hex": "#333333",
+     "img": "assets/products/tuhfa-grey-jacket-couleur-mxariaka3yx.jpg",
+     "soldOut": false
+    }
+   ],
+   "gallery": [
+    "assets/products/tuhfa-grey-jacket-detail-mxarcvoaoxz.jpg",
+    "assets/products/tuhfa-grey-jacket-detail-mxarcvpau3h.jpg"
+   ]
+  },
   {
    "id": 1,
    "name": "Top Tuhfa",
