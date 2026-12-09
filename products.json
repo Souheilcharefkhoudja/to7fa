@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T21:29:05.869Z",
+ "updated": "2026-12-09T14:36:55.362Z",
  "products": [
   {
    "id": 10,
@@ -190,13 +190,13 @@
      "name": "Marron",
      "hex": "#5a3a24",
      "img": "assets/products/pantalon-tuhfa-marron.jpg",
-     "soldOut": false
+     "soldOut": true
     },
     {
      "name": "Aubergine",
      "hex": "#3f2b48",
      "img": "assets/products/pantalon-tuhfa-aubergine.jpg",
-     "soldOut": false
+     "soldOut": true
     },
     {
      "name": "Beige",
