@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T20:43:45.546Z",
+ "updated": "2026-12-22T17:52:51.915Z",
  "products": [
   {
    "id": 10,
@@ -17,13 +17,13 @@
     {
      "name": "gris souris",
      "hex": "#333333",
-     "img": "assets/products/tuhfa-grey-jacket-couleur-mxariaka3yx.jpg",
+     "img": "assets/products/tuhfa-grey-jacket-gris-souris-mxz02didmtj.jpg",
      "soldOut": false
     }
    ],
    "gallery": [
-    "assets/products/tuhfa-grey-jacket-detail-mxarcvoaoxz.jpg",
-    "assets/products/tuhfa-grey-jacket-detail-mxarcvpau3h.jpg"
+    "assets/products/tuhfa-grey-jacket-detail-mxz04gpdzso.jpg",
+    "assets/products/tuhfa-grey-jacket-detail-mxz04gv2lqx.jpg"
    ]
   },
   {
