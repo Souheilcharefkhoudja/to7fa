@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T19:09:12.246Z",
+ "updated": "2026-12-25T19:09:38.795Z",
  "products": [
   {
    "id": 10,
@@ -123,7 +123,7 @@
      "name": "Beige",
      "hex": "#d6cbbd",
      "img": "assets/products/jupe-tuhfa-beige.jpg",
-     "soldOut": true
+     "soldOut": false
     },
     {
      "name": "Gris",
