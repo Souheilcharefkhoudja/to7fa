@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T19:09:38.795Z",
+ "updated": "2026-12-25T19:28:36.361Z",
  "products": [
   {
    "id": 10,
@@ -129,6 +129,12 @@
      "name": "Gris",
      "hex": "#6f6f72",
      "img": "assets/products/jupe-tuhfa-gris.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Vert militaire",
+     "hex": "#313828",
+     "img": "assets/products/jupe-tuhfa-couleur-my3dv56ajet.jpg",
      "soldOut": false
     }
    ],
