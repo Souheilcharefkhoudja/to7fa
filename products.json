@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T19:28:36.361Z",
+ "updated": "2026-12-25T19:29:38.916Z",
  "products": [
   {
    "id": 10,
@@ -223,36 +223,6 @@
    ]
   },
   {
-   "id": 6,
-   "name": "Robe Tuhfa",
-   "category": "Robes",
-   "price": 3950,
-   "oldPrice": null,
-   "size": "Standard",
-   "desc": "Robe longue avec fente contrastée et ceinture à nouer. Disponible en noir et beige.",
-   "isNew": false,
-   "featured": false,
-   "hidden": false,
-   "soldOut": false,
-   "colors": [
-    {
-     "name": "Noir",
-     "hex": "#1c1c1e",
-     "img": "assets/products/robe-tuhfa-noir.jpg",
-     "soldOut": false
-    },
-    {
-     "name": "Beige",
-     "hex": "#d8c8b0",
-     "img": "assets/products/robe-tuhfa-beige.jpg",
-     "soldOut": false
-    }
-   ],
-   "gallery": [
-    "assets/products/robe-tuhfa-detail1.jpg"
-   ]
-  },
-  {
    "id": 7,
    "name": "Abaya Tuhfa",
    "category": "Abayas",
@@ -287,11 +257,41 @@
      "name": "Vert",
      "hex": "#5d6b4c",
      "img": "assets/products/abaya-tuhfa-detail1.jpg",
-     "soldOut": false
+     "soldOut": true
     }
    ],
    "gallery": [],
    "featuredColor": 2
+  },
+  {
+   "id": 6,
+   "name": "Robe Tuhfa",
+   "category": "Robes",
+   "price": 3950,
+   "oldPrice": null,
+   "size": "Standard",
+   "desc": "Robe longue avec fente contrastée et ceinture à nouer. Disponible en noir et beige.",
+   "isNew": false,
+   "featured": false,
+   "hidden": false,
+   "soldOut": false,
+   "colors": [
+    {
+     "name": "Noir",
+     "hex": "#1c1c1e",
+     "img": "assets/products/robe-tuhfa-noir.jpg",
+     "soldOut": false
+    },
+    {
+     "name": "Beige",
+     "hex": "#d8c8b0",
+     "img": "assets/products/robe-tuhfa-beige.jpg",
+     "soldOut": false
+    }
+   ],
+   "gallery": [
+    "assets/products/robe-tuhfa-detail1.jpg"
+   ]
   },
   {
    "id": 8,
