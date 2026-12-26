@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T19:29:38.916Z",
+ "updated": "2026-12-26T22:07:10.595Z",
  "products": [
   {
    "id": 10,
@@ -297,7 +297,7 @@
    "id": 8,
    "name": "Veste Hiver Tuhfa",
    "category": "Vestes",
-   "price": 5900,
+   "price": 5500,
    "oldPrice": 6200,
    "size": "Standard",
    "desc": "Veste d’hiver croisée à col montant, ceinture à nouer. Disponible en 4 coloris.",
