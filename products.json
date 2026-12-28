@@ -1,6 +1,31 @@
 {
- "updated": "2026-12-26T22:07:10.595Z",
+ "updated": "2026-12-28T20:02:19.330Z",
  "products": [
+  {
+   "id": 11,
+   "name": "Long coat",
+   "category": "Coat",
+   "price": 5900,
+   "oldPrice": 6700,
+   "size": "Standard",
+   "desc": "",
+   "isNew": true,
+   "featured": false,
+   "hidden": false,
+   "soldOut": false,
+   "colors": [
+    {
+     "name": "Gris souris",
+     "hex": "#37342e",
+     "img": "assets/products/long-coat-couleur-my7pcq2nv1m.jpg",
+     "soldOut": false
+    }
+   ],
+   "gallery": [
+    "assets/products/long-coat-detail-my7pebv930d.jpg",
+    "assets/products/long-coat-detail-my7pec091gv.jpg"
+   ]
+  },
   {
    "id": 10,
    "name": "tuhfa grey jacket",
