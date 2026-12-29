@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T19:24:48.064Z",
+ "updated": "2026-12-29T19:29:36.782Z",
  "products": [
   {
    "id": 11,
@@ -18,12 +18,19 @@
      "name": "Gris souris",
      "hex": "#37342e",
      "img": "assets/products/long-coat-couleur-my7pcq2nv1m.jpg",
+     "soldOut": true
+    },
+    {
+     "name": "Gris clair",
+     "hex": "#525255",
+     "img": "assets/products/long-coat-couleur-my93mkwqzzo.jpg",
      "soldOut": false
     }
    ],
    "gallery": [
     "assets/products/long-coat-detail-my7pebv930d.jpg",
-    "assets/products/long-coat-detail-my7pec091gv.jpg"
+    "assets/products/long-coat-detail-my7pec091gv.jpg",
+    "assets/products/long-coat-detail-my93nnmlz8n.jpg"
    ]
   },
   {
