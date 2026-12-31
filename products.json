@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T22:18:40.070Z",
+ "updated": "2026-12-31T18:51:58.790Z",
  "products": [
   {
    "id": 11,
@@ -12,7 +12,7 @@
    "isNew": true,
    "featured": false,
    "hidden": false,
-   "soldOut": false,
+   "soldOut": true,
    "colors": [
     {
      "name": "Gris souris",
